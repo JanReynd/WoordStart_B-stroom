@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoordStart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   speels en aanmoedigend, voor 11- tot 13-jarigen in de B-stroom: rustig genoeg om te lezen, levendig genoeg om te willen spelen
+   IDEA    een verzamelkist: elk woord dat je leert wordt een kaart in je kist, elke categorie een vak met een eigen kleur
+   PICTURE de oefening zelf, groot in het midden; op de startpagina de kist met 13 gekleurde vakken
+   COLOUR  felblauw als hoofdkleur, groen voor juist, oranje voor reeksen, geel voor sterren en punten; categorieën elk een eigen kleur
+   TYPE    Lexend (gemaakt voor leesgemak) voor alles, 800 voor titels
+   LAYOUT  één kolom op de telefoon met onderbalk; op de laptop een kist in drie kolommen met het niveau ernaast */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0d1230);--ink:light-dark(#141838,#eef0ff);--muted:light-dark(#5a5f87,#a7acd6);
+ --card:light-dark(#ffffff,#161d45);--soft:light-dark(#f1f3ff,#1b2352);--line:light-dark(#dde1fb,#2b3570);
+ --brand:#3d5afe;--brand-d:light-dark(#2a3fd6,#8c9dff);--good:#0ca678;--good-bg:light-dark(#e3f9f0,#0f3b30);
+ --bad:#e8484a;--bad-bg:light-dark(#fdecec,#45181c);--hint:#f08c00;--hint-bg:light-dark(#fff4e0,#45300c);
+ --star:#ffc21a;--hot:#ff6b2c;--mark:#ffe066;--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.groot{font-size:20px;letter-spacing:.02em;word-spacing:.08em}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+svg{width:1em;height:1em;display:inline-block;vertical-align:-.15em;flex:none}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.muted{color:var(--muted)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stack{display:grid;gap:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* knoppen */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:16px;border:0;font-weight:700;font-size:17px;background:var(--soft);color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 14%,transparent);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.btn.pri{background:var(--brand);color:#fff;box-shadow:0 4px 0 #2235b8}
+.btn.ok{background:var(--good);color:#fff;box-shadow:0 4px 0 #087f5b}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ib{width:48px;height:48px;border-radius:14px;border:0;background:var(--soft);display:inline-grid;place-items:center;font-size:22px;flex:none}
+.ib.on-brand{background:rgba(255,255,255,.18);color:#fff}
+.spk{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:inline-grid;place-items:center;font-size:20px;flex:none;box-shadow:0 3px 0 #2235b8}
+.spk.sm{width:36px;height:36px;font-size:16px}
+
+/* bovenband */
+.top{background:var(--brand);color:#fff;padding:18px 0 22px}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.ava{width:60px;height:60px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:34px}
+.hello{font-size:22px;font-weight:800;line-height:1.1}
+.lvlchip{font-size:14px;opacity:.95}
+.xpbar{height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:8px}
+.xpbar i{display:block;height:100%;background:var(--star);border-radius:99px;transition:width .6s}
+.counters{display:flex;gap:8px}
+.cnt{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:8px 12px;border-radius:14px;font-weight:700;white-space:nowrap}
+.cnt .f{color:#ffb38a}.cnt .s{color:var(--star)}
+
+/* vandaag-kaart */
+.today{margin-top:-2px;background:var(--brand);padding:0 0 26px}
+.cta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:#fff;color:#141838;border-radius:22px;padding:16px 18px;border:0;width:100%;text-align:left;box-shadow:0 6px 0 #2235b8}
+.cta .big{font-size:42px}
+.cta b{font-size:21px;display:block}
+.cta .go{background:var(--good);color:#fff;border-radius:14px;padding:12px 18px;font-weight:800;white-space:nowrap}
+
+/* kist */
+.sec{padding:26px 0 8px}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.cat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;transition:transform .12s,border-color .12s}
+.cat:hover{transform:translateY(-2px);border-color:var(--c)}
+.cat .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.cat b{display:block;font-size:18px;line-height:1.2}
+.cat small{color:var(--muted);font-size:14px}
+.cat .bar{margin-top:8px}
+.cat.lock{opacity:.55}
+.cat.lock .ic{filter:grayscale(1)}
+.cat .lk{color:var(--muted);font-size:13px;display:flex;gap:4px;align-items:center;margin-top:4px}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--brand));transition:width .6s}
+.bar.thick{height:14px}
+
+/* onderbalk */
+.nav{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px max(8px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;font-size:13px;color:var(--muted);font-weight:600}
+.nav button svg{font-size:24px}
+.nav button.on{color:var(--brand-d);background:var(--soft)}
+.page{min-height:100%;display:flex;flex-direction:column}
+.page main{flex:1;padding-bottom:28px}
+
+/* categorie */
+.cathead{background:var(--c);color:#fff;padding:18px 0 24px}
+.cathead .row{flex-wrap:nowrap}
+.sets{display:grid;gap:12px}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;width:100%}
+.set .nr{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.set.done .nr{background:var(--c);color:#fff}
+.set.lock{opacity:.5}
+.set .ws{color:var(--muted);font-size:14px}
+.stars{display:flex;gap:2px;font-size:20px;color:color-mix(in srgb,var(--muted) 40%,transparent)}
+.stars .on{color:var(--star)}
+.mission{background:color-mix(in srgb,var(--c) 10%,var(--card));border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+
+/* sessie */
+.ses{min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+.ses-h{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.ses-h .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding-top:10px;padding-bottom:10px}
+.prog{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--good),#38d9a9);border-radius:99px;transition:width .4s}
+.sxp{font-weight:800;color:var(--brand-d);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.combo{font-weight:800;color:var(--hot);white-space:nowrap;display:flex;align-items:center;gap:2px;min-width:44px}
+.stage{flex:1;width:100%;max-width:720px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 140px}
+.kind{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--brand-d);background:var(--soft);padding:6px 12px;border-radius:99px;margin-bottom:12px}
+.q{font-size:22px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.qrow{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+.qrow>div{flex:1}
+.sent{font-size:20px;line-height:1.5;background:var(--soft);border-radius:16px;padding:16px 18px;margin:6px 0 18px}
+.sent b{color:var(--brand-d)}
+.opts{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;min-height:60px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:18px;box-shadow:0 3px 0 var(--line)}
+.opt .k{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.ok .k{background:var(--good);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);opacity:.75}
+.opt.sel{border-color:var(--brand);background:var(--soft)}
+.opt:disabled{cursor:default}
+
+/* woordkaart */
+.wcard{background:var(--card);border:2px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 var(--line)}
+.wcard .face{background:var(--c,var(--brand));color:#fff;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.wcard .pic{width:84px;height:84px;border-radius:22px;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:48px}
+.wcard .word{font-size:clamp(28px,6vw,40px);font-weight:800;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.wcard .ws{font-size:14px;opacity:.9}
+.wcard .body{padding:20px 22px;display:grid;gap:14px}
+.lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.fam{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--soft);border-radius:99px;padding:5px 12px;font-size:15px}
+.demo{display:inline-flex;align-items:center;gap:10px;background:#fffdf5;color:#141838;border:1px solid #ece4c8;border-radius:12px;padding:8px 14px;font-size:16px}
+.demo .box{width:20px;height:20px;border:2px solid #141838;border-radius:4px;display:inline-grid;place-items:center;font-size:14px;font-weight:800}
+
+/* intro */
+.situ{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);border-radius:22px;padding:18px;margin-bottom:20px}
+.situ .e{font-size:44px}
+.rate{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.rrow b{font-size:19px}
+.rbtns{display:flex;gap:6px}
+.rb{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 8px;font-size:13px;font-weight:600;display:grid;justify-items:center;min-width:62px}
+.rb span{font-size:22px;line-height:1.1}
+.rb.on{border-color:var(--brand);background:var(--soft)}
+
+/* memory */
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.mcol{display:grid;gap:10px;align-content:start}
+.mt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 12px;text-align:left;font-size:16px;box-shadow:0 3px 0 var(--line)}
+.mt.w{font-weight:800;font-size:18px}
+.mt.sel{border-color:var(--brand);background:var(--soft)}
+.mt.done{border-color:var(--good);background:var(--good-bg);opacity:.7}
+.mt.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* hoor en schrijf */
+.slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.slot{width:40px;height:50px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:24px;font-weight:800;background:var(--card)}
+.slot.f{border-style:solid;border-color:var(--brand)}
+.slot.h{border-color:var(--hint);background:var(--hint-bg)}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tile{width:50px;height:54px;border-radius:14px;border:0;background:var(--soft);font-size:24px;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.tile:disabled{opacity:.2}
+.bigspk{width:96px;height:96px;font-size:40px;margin:6px auto 0;display:grid}
+
+/* zinsgat */
+.gap{display:inline-block;min-width:110px;border-bottom:3px solid var(--brand);text-align:center;color:var(--brand-d);font-weight:800;padding:0 6px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips .opt{width:auto;grid-template-columns:auto;min-height:54px;font-weight:700}
+
+/* verband */
+.brug{display:grid;gap:10px}
+.vb{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border-radius:99px;padding:6px 12px;font-weight:700}
+
+/* macrotaak */
+.doc{background:#fffdf5;color:#1d1d2b;border:1px solid #ece4c8;border-radius:18px;padding:18px 20px;box-shadow:0 6px 0 #ece4c8;margin-bottom:18px;font-size:18px;line-height:2.15}
+.doc .vak{font-size:13px;font-weight:800;color:#8a6d00;line-height:1.4;margin-bottom:6px}
+.doc .opd{font-size:19px;font-weight:700;line-height:1.4}
+.tok{border-radius:6px;padding:2px 2px;cursor:default;position:relative}
+.tap .tok{cursor:pointer}
+.tap .tok:hover{background:rgba(61,90,254,.08)}
+.m-under{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px;text-decoration-color:#3d5afe}
+.m-circle{outline:3px solid #e8484a;outline-offset:1px;border-radius:999px}
+.m-mark{background:var(--mark)}
+.m-strike{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#e8484a;color:#777}
+.m-error{background:rgba(240,140,0,.22);box-shadow:inset 0 -3px 0 #f08c00}
+.m-miss{background:rgba(12,166,120,.25)}
+table.tb{border-collapse:collapse;margin:4px 0 12px;font-size:16px;line-height:1.4}
+.tb th,.tb td{border:1px solid #d9cfaa;padding:6px 14px;text-align:left}
+.tb td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tb th{background:#f6eecf}
+.task{background:var(--card);border:2px solid var(--brand);border-radius:18px;padding:16px;margin-bottom:14px}
+.task .tool{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.cb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left;width:100%;font-size:18px}
+.cb .bx{width:28px;height:28px;border-radius:8px;border:2.5px solid var(--muted);display:grid;place-items:center;font-weight:800;color:var(--brand)}
+.cb.on{border-color:var(--brand)}
+.cb.on .bx{border-color:var(--brand)}
+.txt{width:100%;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:18px}
+.txt:focus{border-color:var(--brand);outline:0}
+.ord{display:grid;gap:10px}
+.ordpick{display:flex;flex-wrap:wrap;gap:10px}
+.ordpick .opt{width:auto;grid-template-columns:auto}
+.ordline{display:grid;gap:8px;min-height:60px;padding:10px;border:2px dashed var(--line);border-radius:16px}
+.ordline .it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px;border:0;text-align:left;width:100%;font-size:17px}
+.ordline .it b{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px}
+.verhaal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--soft);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.verhaal .e{font-size:38px;line-height:1}
+
+/* onderste knoppenbalk + feedback */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+.dock .in{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.dock.good{background:var(--good-bg);border-color:var(--good)}
+.dock.hint{background:var(--hint-bg);border-color:var(--hint)}
+.dock.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.fb .e{font-size:34px;line-height:1}
+.fb .ft{font-size:20px;display:block;font-weight:800}
+.good .fb .ft{color:var(--good)}.hint .fb .ft{color:var(--hint)}.bad .fb .ft{color:var(--bad)}
+.fb b{color:var(--ink)}
+.pts{font-weight:800;color:var(--brand-d)}
+.dock .btn{width:100%}
+.dock .row .btn{width:auto}
+.dock .row .btn.speurb{flex:none}
+
+/* resultaat */
+.res{text-align:center;display:grid;gap:18px;justify-items:center}
+.bigstars{display:flex;gap:10px;font-size:64px;color:color-mix(in srgb,var(--muted) 35%,transparent)}
+.bigstars .on{color:var(--star);animation:pop .5s backwards}
+.bigstars .on:nth-child(2){animation-delay:.25s}.bigstars .on:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.stat{background:var(--soft);border-radius:18px;padding:14px 10px;text-align:center}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stat small{color:var(--muted);font-size:14px}
+.wlist{display:grid;gap:8px;width:100%;text-align:left}
+.wl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.bak{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.b1{background:#ffe3e3;color:#a61e4d}.b2{background:#fff0d6;color:#9c4a00}.b3{background:#fff9db;color:#7a5d00}.b4{background:#d3f9d8;color:#1b6b2f}.b5{background:#d0ebff;color:#1c4f8a}
+
+/* scorebord */
+.lvcard{background:var(--brand);color:#fff;border-radius:26px;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.lvcard .ava{width:84px;height:84px;font-size:48px;border-radius:24px}
+.lvnum{font-size:15px;opacity:.9}
+.lvname{font-size:clamp(26px,5vw,34px);font-weight:800;line-height:1.05}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:18px}
+.baks{display:grid;gap:10px}
+.bk{display:grid;grid-template-columns:72px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px}
+.bk .bar{height:18px}
+.bk span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;padding-top:10px}
+.day{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;gap:4px;text-align:center;font-size:13px}
+.day .col{display:flex;align-items:flex-end;justify-content:center}
+.day .col i{display:block;width:70%;max-width:38px;border-radius:10px 10px 4px 4px;background:var(--brand);min-height:4px}
+.day.now .col i{background:var(--hot)}
+.day b{font-size:12px;color:var(--muted);font-weight:700}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.bdg{background:var(--soft);border-radius:18px;padding:14px;text-align:center;display:grid;gap:4px;justify-items:center}
+.bdg .e{font-size:40px;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:3px solid var(--star)}
+.bdg.off .e{filter:grayscale(1);opacity:.4;border-color:var(--line)}
+.bdg b{font-size:15px}.bdg small{font-size:13px;color:var(--muted);line-height:1.3}
+.catp{display:grid;grid-template-columns:auto minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+
+/* instellingen + welkom */
+.tog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{width:58px;height:34px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--good)}.sw.on::after{left:28px}
+.pickg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.pk{height:64px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-size:34px}
+.pk.on{border-color:var(--brand);background:var(--soft)}
+.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.wb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:60px;border-radius:16px;border:3px solid var(--line);background:var(--card);padding:8px 12px;font-size:15px;font-weight:600}
+.wb span{font-size:28px}
+.wb.on{border-color:var(--brand);background:var(--soft)}
+.welcome{min-height:100%;background:var(--brand);color:#fff;display:grid;place-items:center;padding:24px 16px}
+.wel{width:100%;max-width:620px;display:grid;gap:18px}
+.wel .panel{color:var(--ink)}
+.logo{display:flex;align-items:center;gap:14px}
+.logo .mk{width:64px;height:64px;border-radius:20px;background:#fff;color:var(--brand);display:grid;place-items:center;font-size:30px;font-weight:800;box-shadow:0 5px 0 #2235b8}
+.logo h1{font-size:clamp(34px,7vw,48px)}
+.field{display:grid;gap:6px}
+.field label{font-weight:700;font-size:15px}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px}
+.who .ava{width:48px;height:48px;font-size:28px;background:var(--soft);border-radius:14px}
+
+/* meldingen */
+.toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:20;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+.toast{background:#141838;color:#fff;border-radius:16px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .3s}
+.toast .e{font-size:30px}
+@keyframes tin{from{transform:translateY(-16px);opacity:0}}
+.modal{position:fixed;inset:0;z-index:15;background:rgba(10,14,40,.55);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--card);color:var(--ink);border-radius:26px;padding:24px;max-width:460px;width:100%;display:grid;gap:14px;text-align:center;justify-items:center;max-height:90vh;overflow:auto}
+.mbox .e{font-size:64px;line-height:1}
+.mbox.left{text-align:left;justify-items:stretch}
+.speur{display:grid;gap:10px;text-align:left}
+.speur div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--soft);border-radius:14px;padding:10px 12px}
+.speur span{font-size:24px}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+textarea.code{width:100%;min-height:90px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:10px;font-size:14px}
+
+@media (max-width:600px){
+ body{font-size:16px}
+ .top .wrap{grid-template-columns:auto minmax(0,1fr)}
+ .counters{grid-column:1/-1}
+ .cta{grid-template-columns:auto minmax(0,1fr)}
+ .cta .go{grid-column:1/-1;text-align:center}
+ .q{font-size:20px}.sent{font-size:18px}
+ .rrow{grid-template-columns:minmax(0,1fr) auto}.rrow .spk{display:none}
+ .rb{min-width:54px;padding:6px 4px}
+ .wcard .face{grid-template-columns:auto minmax(0,1fr)}
+ .wcard .face .spk{grid-column:1/-1;justify-self:start}
+ .wcard .pic{width:68px;height:68px;font-size:38px}
+ .doc{font-size:17px;padding:14px}
+ .tiles3 .stat b{font-size:22px}
+ .ses-h .wrap{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">WoordStart wordt geladen…</p></div>
+<script>
+/* ===== WOORDENBANK WoordStart — prototype =====
+   Velden per woord:
+   w  woord · ws woordsoort · e pictogram · k korte betekenis (memory)
+   u  uitleg in eenvoudige taal · z voorbeeldzin ([[ ]] = doelwoord in het vet)
+   f  woordfamilie · m minimalecontextzin + 3 keuzes (eerste = juist)
+   g  zinsgat: z met ___, a = juist antwoord, d = eigen afleiders (optioneel)
+   j  zin waarin het woord juist gebruikt is · x zin waarin het fout gebruikt is
+   demo  hoe de opdracht er op papier uitziet (onderlijnen, omcirkelen …)
+   brug  verbindingsbrug voor signaalwoorden
+*/
+const WERELDEN = [
+  {id:'sport',    naam:'Sport en beweging',     e:'⚽'},
+  {id:'gaming',   naam:'Gaming en online',      e:'🎮'},
+  {id:'muziek',   naam:'Muziek, film en series',e:'🎧'},
+  {id:'natuur',   naam:'Dieren en natuur',      e:'🦊'},
+  {id:'koken',    naam:'Koken en eten',         e:'🍕'},
+  {id:'techniek', naam:'Techniek en uitvinden', e:'🤖'}
+];
+
+const CATEGORIEEN = [
+  {id:'C1', titel:'Wat moet ik doen?', sub:'Opdrachten begrijpen', kleur:'#3d5afe', e:'🎯', woorden:27, actief:true},
+  {id:'C2', titel:'Mijn schoolwerk', sub:'Leren en plannen', kleur:'#0ca678', e:'🎒', woorden:32, actief:true},
+  {id:'C3', titel:'Lezen en zoeken', sub:'Teksten, bronnen en lay-out', kleur:'#7048e8', e:'📖', woorden:26},
+  {id:'C4', titel:'Slim nadenken', sub:'Denken en redeneren', kleur:'#f76707', e:'🧠', woorden:16},
+  {id:'C5', titel:'Woorden die verbinden', sub:'Signaalwoorden', kleur:'#d6336c', e:'🔗', woorden:17, actief:true},
+  {id:'C6', titel:'Waar gaat het over?', sub:'Verwijswoorden', kleur:'#1098ad', e:'🧭', woorden:18},
+  {id:'C7', titel:'Orde in de chaos', sub:'Ordenen en structureren', kleur:'#e8a100', e:'🗂️', woorden:20},
+  {id:'C8', titel:'Hoe is het?', sub:'Beschrijven en vergelijken', kleur:'#5c940d', e:'🔎', woorden:37},
+  {id:'C9', titel:'Eerst, daarna, ooit', sub:'Tijd en verloop', kleur:'#862e9c', e:'⏳', woorden:22},
+  {id:'C10',titel:'Hoeveel en waar?', sub:'Hoeveelheid, meten en ruimte', kleur:'#e03131', e:'📏', woorden:31},
+  {id:'C11',titel:'Samen praten en werken', sub:'Communiceren en samenwerken', kleur:'#1971c2', e:'💬', woorden:22},
+  {id:'C12',titel:'Online en op papier', sub:'Digitaal en media', kleur:'#0b7285', e:'💻', woorden:17},
+  {id:'C13',titel:'Woorden die samen horen', sub:'Vaste combinaties', kleur:'#c2410c', e:'🧩', woorden:17}
+];
+
+const WOORDEN = {
+/* ---------- C1 · set 1 ---------- */
+aanduiden:{w:'aanduiden',ws:'werkwoord',e:'👉',k:'laten zien wat juist is',demo:'mark',
+ u:'Laten zien welk ding of welk antwoord het juiste is. Dat kan door te kleuren, aan te kruisen of te onderlijnen.',
+ z:'[[Duid]] op de kaart [[aan]] waar Brussel ligt.',f:['aanduiding','aangeduid'],
+ m:{z:'De leraar zegt: je moet het juiste antwoord [[aanduiden]].',o:['laten zien welk antwoord juist is','het antwoord luidop voorlezen','het antwoord van buiten leren']},
+ g:{z:'Je moet op de kaart ___ waar Brussel ligt.',a:'aanduiden'},
+ j:'Duid in de tekst alle namen van steden aan.',x:'Ik duid mijn boterhammen aan in de refter.'},
+aankruisen:{w:'aankruisen',ws:'werkwoord',e:'☑️',k:'een kruisje zetten',demo:'cross',
+ u:'Een kruisje zetten in een vakje bij het juiste antwoord.',
+ z:'[[Kruis]] het vakje [[aan]] als je akkoord gaat.',f:['kruisje','aangekruist'],
+ m:{z:'Bij elke vraag moet je één antwoord [[aankruisen]].',o:['een kruisje zetten bij één antwoord','één antwoord doorstrepen','één antwoord opschrijven']},
+ g:{z:'Bij elke vraag moet je het juiste vakje ___.',a:'aankruisen'},
+ j:'Kruis aan welke dieren in de zee leven.',x:'Ik kruis mijn fiets aan tegen de muur.'},
+omcirkelen:{w:'omcirkelen',ws:'werkwoord',e:'⭕',k:'een rondje rond iets tekenen',demo:'circle',
+ u:'Een cirkel, een rondje dus, tekenen rond een woord, een getal of een tekening.',
+ z:'[[Omcirkel]] alle werkwoorden in de zin.',f:['cirkel','omcirkeld'],
+ m:{z:'In de opdracht staat: [[omcirkel]] de fout.',o:['een rondje rond de fout tekenen','een streep onder de fout trekken','de fout uitgommen']},
+ g:{z:'Je moet de juiste getallen ___ met je potlood.',a:'omcirkelen'},
+ j:'Omcirkel op de foto de persoon met de rode jas.',x:'Ik omcirkel mijn brood met boter.'},
+onderlijnen:{w:'onderlijnen',ws:'werkwoord',e:'✏️',k:'een streep onder iets trekken',demo:'under',
+ u:'Een lijn of streep trekken onder een woord of een zin.',
+ z:'[[Onderlijn]] in de tekst de belangrijkste woorden.',f:['lijn','onderlijnd','onderstrepen'],
+ m:{z:'De opdracht zegt: [[onderlijn]] de titel.',o:['een streep onder de titel trekken','een rondje rond de titel tekenen','de titel overschrijven']},
+ g:{z:'Je moet in de tekst alle jaartallen ___.',a:'onderlijnen'},
+ j:'Onderlijn in elke zin het onderwerp.',x:'Ik onderlijn mijn schoenen voor ik naar buiten ga.'},
+invullen:{w:'invullen',ws:'werkwoord',e:'✍️',k:'opschrijven op een lege plaats',demo:'fill',
+ u:'Iets opschrijven op een lege plaats, zoals een vakje, een lijntje of een formulier.',
+ z:'[[Vul]] je naam en klas [[in]] bovenaan het blad.',f:['ingevuld','invuloefening'],
+ m:{z:'Je moet het formulier [[invullen]].',o:['op de lege plaatsen schrijven wat gevraagd wordt','het formulier weggooien','het formulier aan de leraar geven']},
+ g:{z:'Op de lege lijntjes moet je het juiste woord ___.',a:'invullen'},
+ j:'Vul het juiste woord in op de stippellijn.',x:'Ik vul mijn jas in de kast.'},
+/* ---------- C1 · set 2 ---------- */
+noteren:{w:'noteren',ws:'werkwoord',e:'🗒️',k:'kort opschrijven',
+ u:'Iets kort opschrijven, zodat je het niet vergeet.',
+ z:'[[Noteer]] je huiswerk in je agenda.',f:['notitie','genoteerd'],
+ m:{z:'[[Noteer]] de datum van de toets.',o:['de datum kort opschrijven','de datum vergeten','de datum luidop zeggen']},
+ g:{z:'Vergeet niet om je huiswerk in je agenda te ___.',a:'noteren'},
+ j:'Noteer tijdens het filmpje drie belangrijke woorden.',x:'De kat noteert de muis in de tuin.'},
+opsommen:{w:'opsommen',ws:'werkwoord',e:'🔢',k:'dingen één voor één noemen',
+ u:'Een aantal dingen na elkaar noemen of opschrijven, één voor één.',
+ z:'[[Som]] drie dieren [[op]] die in Afrika leven.',f:['opsomming','opgesomd'],
+ m:{z:'[[Som]] vier redenen [[op]] waarom je graag sport.',o:['vier redenen na elkaar noemen','vier redenen tekenen','vier keer dezelfde reden zeggen']},
+ g:{z:'Kun je vijf groenten ___ die je lekker vindt?',a:'opsommen'},
+ j:'In de opdracht moet je drie oorzaken opsommen.',x:'Ik som mijn soep op met een lepel.'},
+beschrijven:{w:'beschrijven',ws:'werkwoord',e:'🖼️',k:'vertellen hoe iets eruitziet',
+ u:'Met woorden vertellen hoe iets of iemand eruitziet, of hoe iets gaat.',
+ z:'[[Beschrijf]] je kamer zo dat ik ze kan tekenen.',f:['beschrijving','beschreven'],
+ m:{z:'[[Beschrijf]] het dier op de foto.',o:['met woorden vertellen hoe het dier eruitziet','het dier natekenen','de naam van het dier opzoeken']},
+ g:{z:'Kun je je beste vriend ___ in drie zinnen?',a:'beschrijven'},
+ j:'Beschrijf in twee zinnen hoe de hoofdpersoon eruitziet.',x:'Ik beschrijf mijn fiets naar school.'},
+aanvullen:{w:'aanvullen',ws:'werkwoord',e:'➕',k:'toevoegen wat ontbreekt',
+ u:'Iets toevoegen wat nog ontbreekt, zodat het volledig is.',
+ z:'[[Vul]] de zin [[aan]] met het juiste woord.',f:['aanvulling','aangevuld'],
+ m:{z:'[[Vul]] het schema [[aan]] met de woorden die nog ontbreken.',o:['de woorden toevoegen die nog ontbreken','het schema opnieuw tekenen','het schema uitgommen']},
+ g:{z:'Je moet de tabel ___ met de juiste getallen.',a:'aanvullen'},
+ j:'Lees de tekst en vul het lijstje aan.',x:'Na de les vul ik mijn fiets aan in de stalling.'},
+schrappen:{w:'schrappen',ws:'werkwoord',e:'✖️',k:'een streep door iets trekken',demo:'strike',
+ u:'Een streep door iets trekken, omdat het fout is of weg moet.',
+ z:'[[Schrap]] de woorden die niet in het rijtje passen.',f:['geschrapt','doorstrepen'],
+ m:{z:'[[Schrap]] het woord dat niet past.',o:['een streep door het woord trekken','het woord onderlijnen','het woord twee keer schrijven']},
+ g:{z:'Zie je een fout? Dan moet je dat woord ___.',a:'schrappen'},
+ j:'Schrap in je lijstje wat je al gedaan hebt.',x:'Ik schrap mijn tanden voor het slapengaan.'},
+/* ---------- C1 · set 3 ---------- */
+omkringen:{w:'omkringen',ws:'werkwoord',e:'🔵',k:'een kring rond iets tekenen',demo:'circle',
+ u:'Een kring, een rondje dus, tekenen rond iets. Het betekent hetzelfde als omcirkelen.',
+ z:'[[Omkring]] de juiste antwoorden.',f:['kring','omkringd','omcirkelen'],
+ m:{z:'[[Omkring]] in de rij het grootste getal.',o:['een rondje tekenen rond het grootste getal','het grootste getal schrappen','het grootste getal optellen']},
+ g:{z:'Je mag het juiste antwoord ___ of omcirkelen.',a:'omkringen'},
+ j:'Omkring alle klinkers in het woord.',x:'Ik omkring mijn boterhammen met kaas.'},
+onderstrepen:{w:'onderstrepen',ws:'werkwoord',e:'📏',k:'een streep onder iets trekken',demo:'under',
+ u:'Een streep onder iets trekken. Het betekent hetzelfde als onderlijnen.',
+ z:'[[Onderstreep]] de titel met een lat.',f:['streep','onderstreept','onderlijnen'],
+ m:{z:'[[Onderstreep]] in de tekst de namen van landen.',o:['een streep onder de namen van landen trekken','een kruis door de namen zetten','de namen luidop lezen']},
+ g:{z:'Met een lat kun je een titel netjes ___.',a:'onderstrepen'},
+ j:'Onderstreep het werkwoord in de zin.',x:'Ik onderstreep de hond van mijn buurvrouw.'},
+doorstrepen:{w:'doorstrepen',ws:'werkwoord',e:'➖',k:'een streep door iets trekken',demo:'strike',
+ u:'Een streep door iets trekken, zodat het niet meer telt. Het betekent hetzelfde als schrappen.',
+ z:'[[Streep]] de dagen [[door]] die al voorbij zijn.',f:['doorgestreept','schrappen'],
+ m:{z:'[[Streep]] de foute antwoorden [[door]].',o:['een streep door de foute antwoorden trekken','de foute antwoorden omcirkelen','de foute antwoorden overschrijven']},
+ g:{z:'Als een taak klaar is, mag je ze ___ op je lijstje.',a:'doorstrepen'},
+ j:'Streep in het rijtje het woord door dat niet past.',x:'Ik streep mijn pizza door met ketchup.'},
+markeren:{w:'markeren',ws:'werkwoord',e:'🖍️',k:'een felle kleur geven',demo:'mark',
+ u:'Iets een felle kleur geven met een markeerstift, zodat het opvalt.',
+ z:'[[Markeer]] de belangrijkste zin in elke alinea.',f:['markeerstift','gemarkeerd'],
+ m:{z:'[[Markeer]] de woorden die je niet kent.',o:['de woorden een felle kleur geven','de woorden uitgommen','de woorden vertalen']},
+ g:{z:'Met je fluostift kun je belangrijke woorden ___.',a:'markeren'},
+ j:'Markeer in het geel alle jaartallen.',x:'De bakker markeert het brood in de oven.'},
+afvinken:{w:'afvinken',ws:'werkwoord',e:'✔️',k:'een vinkje zetten bij wat klaar is',demo:'check',
+ u:'Een vinkje zetten bij iets wat klaar of in orde is.',
+ z:'[[Vink]] [[af]] wat je al ingepakt hebt.',f:['vinkje','afgevinkt','aanvinken'],
+ m:{z:'[[Vink]] [[af]] welke taken je al gemaakt hebt.',o:['een vinkje zetten bij wat klaar is','opnieuw beginnen aan elke taak','de taken aan een vriend geven']},
+ g:{z:'Op je checklist kun je elke taak ___ als ze klaar is.',a:'afvinken'},
+ j:'Vink op je lijst af welke boeken je al gelezen hebt.',x:'Ik vink mijn jas af aan de kapstok.'},
+/* ---------- C1 · set 4 ---------- */
+benoemen:{w:'benoemen',ws:'werkwoord',e:'🏷️',k:'de juiste naam geven',
+ u:'De juiste naam geven aan iets.',
+ z:'[[Benoem]] de delen van een bloem.',f:['naam','benoemd'],
+ m:{z:'[[Benoem]] de onderdelen van de fiets.',o:['de juiste naam van elk onderdeel geven','de fiets herstellen','de fiets tekenen']},
+ g:{z:'Op de tekening moet je elk deel van het lichaam ___.',a:'benoemen'},
+ j:'Benoem de vier seizoenen.',x:'Ik benoem mijn melk in een glas.'},
+opnoemen:{w:'opnoemen',ws:'werkwoord',e:'🗣️',k:'namen één na één zeggen',
+ u:'Een aantal dingen of namen zeggen of opschrijven, één na één. Het lijkt op opsommen.',
+ z:'[[Noem]] drie hoofdsteden van Europa [[op]].',f:['opgenoemd','opsommen'],
+ m:{z:'[[Noem]] vijf fruitsoorten [[op]].',o:['vijf fruitsoorten één na één zeggen','vijf fruitsoorten tekenen','vijf fruitsoorten kopen']},
+ g:{z:'Kun je alle dagen van de week ___?',a:'opnoemen'},
+ j:'Noem de namen van de spelers op.',x:'Ik noem de bal op tegen de muur.'},
+omschrijven:{w:'omschrijven',ws:'werkwoord',e:'💬',k:'met andere woorden uitleggen',
+ u:'Met andere woorden uitleggen wat iets is, zonder het woord zelf te gebruiken.',
+ z:'[[Omschrijf]] het woord vulkaan voor een klasgenoot.',f:['omschrijving','omschreven'],
+ m:{z:'[[Omschrijf]] wat een woordenboek is.',o:['met eigen woorden uitleggen wat een woordenboek is','een woordenboek kopen','het woord woordenboek spellen']},
+ g:{z:'In het spel Taboe moet je een woord ___ zonder het te zeggen.',a:'omschrijven'},
+ j:'Kun je omschrijven wat een vulkaan is?',x:'Ik omschrijf de bal naar mijn ploegmaat.'},
+toelichten:{w:'toelichten',ws:'werkwoord',e:'💡',k:'iets verder uitleggen',
+ u:'Iets verder uitleggen, zodat het duidelijker wordt.',
+ z:'[[Licht]] je antwoord [[toe]] met een voorbeeld.',f:['toelichting','toegelicht'],
+ m:{z:'[[Licht]] je keuze kort [[toe]].',o:['kort uitleggen waarom je dat kiest','je keuze geheimhouden','je keuze veranderen']},
+ g:{z:'Je moet je antwoord ___ met een voorbeeld.',a:'toelichten'},
+ j:'De leraar vraagt om je mening toe te lichten.',x:'Ik licht de lamp toe in de keuken.'},
+/* ---------- C1 · set 5 ---------- */
+samenvatten:{w:'samenvatten',ws:'werkwoord',e:'📄',k:'kort het belangrijkste vertellen',
+ u:'Het belangrijkste van een tekst of verhaal kort vertellen of opschrijven.',
+ z:'[[Vat]] de film [[samen]] in drie zinnen.',f:['samenvatting','samengevat'],
+ m:{z:'[[Vat]] het hoofdstuk [[samen]].',o:['kort vertellen wat het belangrijkste is','het hoofdstuk helemaal overschrijven','alleen de titel lezen']},
+ g:{z:'Na het lezen moet je de tekst kort ___ in vijf zinnen.',a:'samenvatten'},
+ j:'Vat het verhaal samen in een paar zinnen.',x:'Ik vat mijn fiets samen met een slot.'},
+rangschikken:{w:'rangschikken',ws:'werkwoord',e:'🪜',k:'in de juiste volgorde zetten',
+ u:'Dingen in de juiste volgorde zetten, bijvoorbeeld van klein naar groot of van A tot Z.',
+ z:'[[Rangschik]] de woorden alfabetisch.',f:['rangschikking','gerangschikt','volgorde'],
+ m:{z:'[[Rangschik]] de getallen van klein naar groot.',o:['de getallen in de juiste volgorde zetten','de getallen optellen','de getallen schrappen']},
+ g:{z:'Je moet de dieren ___ van licht naar zwaar.',a:'rangschikken'},
+ j:'Rangschik de gebeurtenissen in de juiste volgorde.',x:'Ik rangschik vandaag een pizza voor het avondeten.'},
+aflezen:{w:'aflezen',ws:'werkwoord',e:'🌡️',k:'een getal opzoeken en lezen',
+ u:'Een getal of informatie opzoeken en lezen op een meter, een klok, een tabel of een grafiek.',
+ z:'[[Lees]] de temperatuur [[af]] op de thermometer.',f:['afgelezen'],
+ m:{z:'[[Lees]] in de tabel [[af]] hoeveel leerlingen er zijn.',o:['in de tabel kijken en het getal lezen','zelf een getal verzinnen','de tabel overschrijven']},
+ g:{z:'Op de weegschaal kun je je gewicht ___.',a:'aflezen'},
+ j:'Lees op de klok af hoe laat het is.',x:'Ik lees mijn boterham af voor ik eet.'},
+schetsen:{w:'schetsen',ws:'werkwoord',e:'🎨',k:'snel een eenvoudige tekening maken',
+ u:'Snel een eenvoudige tekening maken, zonder veel details.',
+ z:'[[Schets]] de vorm van het gebouw.',f:['schets','geschetst'],
+ m:{z:'[[Schets]] hoe je kamer eruitziet.',o:['snel een eenvoudige tekening maken','een lange tekst schrijven','een foto nemen']},
+ g:{z:'Je hoeft geen kunstwerk te maken, je mag de kaart gewoon ___.',a:'schetsen'},
+ j:'Schets in je schrift hoe de proef eruitziet.',x:'Ik schets mijn melk in een beker.'},
+/* ---------- C1 · set 6 ---------- */
+nakijken:{w:'nakijken',ws:'werkwoord',e:'🔍',k:'controleren of iets juist is',
+ u:'Controleren of iets juist is.',
+ z:'[[Kijk]] je antwoorden [[na]] voor je de toets afgeeft.',f:['nagekeken','controleren'],
+ m:{z:'[[Kijk]] je rekensom nog eens [[na]].',o:['controleren of je som juist is','je som uitgommen','je som aan je buur geven']},
+ g:{z:'Voor je de toets afgeeft, moet je alles nog eens ___.',a:'nakijken'},
+ j:'De leraar kijkt de toetsen na in het weekend.',x:'Ik kijk mijn verjaardag na met taart.'},
+verbeteren:{w:'verbeteren',ws:'werkwoord',e:'✅',k:'een fout juist maken',
+ u:'Een fout juist maken, of iets beter maken dan het was.',
+ z:'[[Verbeter]] de spelfouten in je tekst.',f:['verbetering','verbeterd','beter'],
+ m:{z:'[[Verbeter]] de fouten in de zin.',o:['de fouten juist maken','de fouten tellen','de fouten onderlijnen']},
+ g:{z:'Zie je een fout in je tekst? Dan moet je die ___.',a:'verbeteren'},
+ j:'Na de toets verbeteren we samen de fouten.',x:'Ik verbeter mijn broer naar school met de fiets.'},
+corrigeren:{w:'corrigeren',ws:'werkwoord',e:'🖊️',k:'een fout verbeteren',
+ u:'Een fout verbeteren. Het betekent bijna hetzelfde als verbeteren.',
+ z:'De leraar [[corrigeert]] de toetsen met een rode pen.',f:['correctie','gecorrigeerd','correct'],
+ m:{z:'[[Corrigeer]] de fout in het woord.',o:['de fout in het woord verbeteren','het woord twee keer schrijven','het woord luidop lezen']},
+ g:{z:'Met een rode pen ging de leraar alle fouten ___.',a:'corrigeren'},
+ j:'Corrigeer de fout in de zin: Ik loopt naar school.',x:'We corrigeren de bal over het veld.'},
+aanwijzing:{w:'aanwijzing',ws:'zelfstandig naamwoord',e:'🧭',k:'een tip die je helpt',
+ u:'Een tip of hint die je helpt om iets te vinden of op te lossen.',
+ z:'Lees de [[aanwijzing]] onderaan de bladzijde.',f:['aanwijzen','wijzen'],
+ m:{z:'Bij de puzzel staat een [[aanwijzing]].',o:['een tip die je helpt','een fout in de puzzel','het antwoord van de puzzel']},
+ g:{z:'Zit je vast? Lees dan eerst de ___ in de kader.',a:'aanwijzing'},
+ j:'Dankzij de aanwijzing vond ik de schat.',x:'Ik eet een aanwijzing met kaas.'},
+/* ---------- C2 · set 1 ---------- */
+agenda:{w:'agenda',ws:'zelfstandig naamwoord',e:'📒',k:'boekje voor huiswerk en toetsen',
+ u:'Een boekje of app waarin je je huiswerk, toetsen en afspraken noteert.',
+ z:'Noteer de toets in je [[agenda]].',f:["agenda's"],
+ m:{z:'Kijk in je [[agenda]] wat je morgen hebt.',o:['het boekje met je huiswerk en toetsen','je leerboek voor wiskunde','het rapport van vorig jaar']},
+ g:{z:'Ik schrijf al mijn taken in mijn ___.',a:'agenda'},
+ j:'In mijn agenda staat dat we vrijdag een toets hebben.',x:'Ik drink een agenda bij het ontbijt.'},
+planning:{w:'planning',ws:'zelfstandig naamwoord',e:'🗓️',k:'overzicht van wat je wanneer doet',
+ u:'Een overzicht van wat je wanneer gaat doen.',
+ z:'Maak een [[planning]] om te studeren voor de examens.',f:['plannen','gepland'],
+ m:{z:'Maak een [[planning]] voor deze week.',o:['een overzicht van wat je wanneer doet','een lijst met al je vrienden','een tekening van je kamer']},
+ g:{z:'Met een goede ___ weet je elke dag wat je moet studeren.',a:'planning'},
+ j:'Volgens mijn planning leer ik maandag aardrijkskunde.',x:'Mijn planning is ziek en blijft thuis.'},
+toets:{w:'toets',ws:'zelfstandig naamwoord',e:'💯',k:'opdracht om te testen wat je kent',
+ u:'Een opdracht op school waarmee de leraar nagaat wat je kent en kunt.',
+ z:'Morgen hebben we een [[toets]] over breuken.',f:['toetsen','overhoring'],
+ m:{z:'Vrijdag is er een [[toets]] over de Romeinen.',o:['de leraar gaat na wat je kent','je krijgt vrij van school','je gaat op uitstap']},
+ g:{z:'Ik studeer goed, want morgen hebben we een ___ Frans.',a:'toets'},
+ j:'Ik had negen op tien voor mijn toets.',x:'Ik zet een toets op mijn boterham.'},
+leerstof:{w:'leerstof',ws:'zelfstandig naamwoord',e:'📚',k:'alles wat je moet leren',
+ u:'Alles wat je moet leren voor een vak of een toets.',
+ z:'De [[leerstof]] voor de toets staat op bladzijde 12 tot 20.',f:['leren','leerstofoverzicht'],
+ m:{z:'Herhaal de [[leerstof]] van hoofdstuk 3.',o:['alles wat je moet leren uit hoofdstuk 3','de oefeningen die je al gemaakt hebt','het boek dat je moet kopen']},
+ g:{z:'Voor de toets moet je de ___ van les 1 tot 4 kennen.',a:'leerstof'},
+ j:'De leerstof van wiskunde is deze week moeilijk.',x:'Mijn trui is gemaakt van leerstof.'},
+voorbereiding:{w:'voorbereiding',ws:'zelfstandig naamwoord',e:'🎒',k:'wat je vooraf doet om klaar te zijn',
+ u:'Alles wat je op voorhand doet om klaar te zijn.',
+ z:'Een goede [[voorbereiding]] helpt je bij je spreekbeurt.',f:['voorbereiden','voorbereid'],
+ m:{z:'Begin op tijd met je [[voorbereiding]].',o:['wat je vooraf doet om klaar te zijn','wat je achteraf doet','wat je vergeet te doen']},
+ g:{z:'Door een goede ___ was ik niet zenuwachtig voor mijn spreekbeurt.',a:'voorbereiding'},
+ j:'De voorbereiding van de schoolreis duurde drie weken.',x:'Ik fiets met mijn voorbereiding naar de winkel.'},
+/* ---------- C5 · set 1 ---------- */
+daardoor:{w:'daardoor',ws:'bijwoord',e:'➡️',k:'toont een gevolg',
+ u:'Toont dat iets een gevolg is van wat je net las.',
+ z:'Het regende hard. [[Daardoor]] werd de match afgelast.',f:['waardoor','hierdoor'],
+ m:{z:'Hij was ziek. [[Daardoor]] kon hij niet meedoen.',o:['dat komt door wat ervoor staat','dat gebeurt later','dat is het tegenovergestelde']},
+ g:{z:'Ik hoorde mijn wekker niet. ___ kwam ik te laat.',a:'Daardoor',d:['Daarna','Voordat']},
+ j:'Ik had veel geoefend. Daardoor ging de toets goed.',x:'Ik kwam te laat. Daardoor had ik mijn wekker niet gehoord.',
+ brug:{a:'De batterij van mijn gsm was leeg.',b:'___ kon ik niet bellen.',ok:'Daardoor',nee:'Daarna',v:'gevolg'}},
+daarna:{w:'daarna',ws:'bijwoord',e:'⏭️',k:'toont wat later gebeurt',
+ u:'Toont wat er later gebeurt, na iets anders.',
+ z:'Eerst eten we. [[Daarna]] gaan we naar de film.',f:['erna','na'],
+ m:{z:'We maakten ons huiswerk. [[Daarna]] speelden we buiten.',o:['later, na het huiswerk','omdat we huiswerk maakten','voor het huiswerk']},
+ g:{z:'Eerst poets ik mijn tanden. ___ ga ik slapen.',a:'Daarna',d:['Kortom','Daardoor']},
+ j:'We aten eerst soep. Daarna kregen we ijs.',x:'Ik kwam te laat op school. Daarna had ik de bus gemist.',
+ brug:{a:'Eerst warmen we op.',b:'___ spelen we een match.',ok:'Daarna',nee:'Kortom',v:'tijd'}},
+vervolgens:{w:'vervolgens',ws:'bijwoord',e:'👣',k:'toont de volgende stap',
+ u:'Toont de volgende stap. Het betekent ongeveer hetzelfde als daarna.',
+ z:'Snij de appel in stukjes. [[Vervolgens]] doe je ze in de pan.',f:['volgen','volgende'],
+ m:{z:'Lees eerst de vraag. [[Vervolgens]] zoek je het antwoord in de tekst.',o:['als volgende stap','als eerste stap','in plaats daarvan']},
+ g:{z:'Doe de bloem in een kom. ___ voeg je de eieren toe.',a:'Vervolgens',d:['Kortom','Voordat']},
+ j:'Kook het water. Vervolgens doe je de pasta erin.',x:'Eet de pasta op. Vervolgens kook je de pasta.',
+ brug:{a:'Klik op start.',b:'___ kies je een personage.',ok:'Vervolgens',nee:'Daardoor',v:'volgorde'}},
+kortom:{w:'kortom',ws:'bijwoord',e:'📦',k:'kondigt een korte samenvatting aan',
+ u:'Hiermee kondig je een korte samenvatting aan van wat je net zei.',
+ z:'Het was warm, de zee was mooi en het eten was lekker. [[Kortom]]: een super vakantie!',f:['kort','samenvatting'],
+ m:{z:'Hij scoorde drie keer en gaf twee assists. [[Kortom]]: hij speelde fantastisch.',o:['in het kort samengevat','maar toch','een uur later']},
+ g:{z:'De film was spannend, grappig en mooi. ___: een aanrader!',a:'Kortom',d:['Daarna','Voordat']},
+ j:'Het was zonnig, warm en gezellig. Kortom: een topdag.',x:'Kortom, ik begin nu met mijn lange verhaal.',
+ brug:{a:'De game is snel, mooi en gratis.',b:'___: je moet hem proberen!',ok:'Kortom',nee:'Daarna',v:'samenvatting'}},
+voordat:{w:'voordat',ws:'voegwoord',e:'⏮️',k:'toont wat eerder gebeurt',
+ u:'Toont wat eerder gebeurt dan iets anders.',
+ z:'Was je handen [[voordat]] je gaat eten.',f:['voor','vooraleer'],
+ m:{z:'Lees de vragen [[voordat]] je de tekst leest.',o:['eerst de vragen, dan de tekst','eerst de tekst, dan de vragen','alleen de tekst']},
+ g:{z:'Ik doe mijn jas aan ___ ik naar buiten ga.',a:'voordat',d:['daardoor','kortom']},
+ j:'Ik poets mijn tanden voordat ik ga slapen.',x:'Voordat ik geboren was, ging ik al naar school.',
+ brug:{a:'Zet je helm op',b:'___ je op de fiets stapt.',ok:'voordat',nee:'daardoor',v:'tijd'}}
+};
+
+const VERBANDEN = {
+  gevolg:{e:'➡️',naam:'gevolg',tip:'Het tweede gebeurt door het eerste.'},
+  tijd:{e:'⏱️',naam:'tijd',tip:'Het gaat over wat eerst en wat later gebeurt.'},
+  volgorde:{e:'👣',naam:'volgende stap',tip:'Het is de volgende stap in een rij.'},
+  samenvatting:{e:'📦',naam:'samenvatting',tip:'Je zegt alles nog eens kort.'}
+};
+
+/* Taaktypes in een macrotaak:
+   mark   tik woorden aan in de tekst (stijl: under, circle, mark, strike, error)
+   cross  kruis alle juiste vakjes aan     choice  kies één antwoord
+   fill   vul één woord in                 type    typ een antwoord (all/lijst)
+   order  tik in de juiste volgorde        */
+const SETS = [
+{id:'C1-1',cat:'C1',nr:1,titel:'Doe-woorden',woorden:['aanduiden','aankruisen','omcirkelen','onderlijnen','invullen'],
+ sit:{school:'Je krijgt je eerste werkblad van het jaar. Bovenaan staan vijf opdrachten.',sport:'Je trainer geeft je een quizblad over het toernooi van zaterdag.',gaming:'In een nieuwe game lees je de uitleg van de eerste missie.',muziek:'Je vult een quiz in over je favoriete band.',natuur:'Op uitstap naar het bos krijg je een zoekkaart vol opdrachten.',koken:'In de kookles krijg je een receptkaart met opdrachten.',techniek:'Je bouwt een robot, en de handleiding staat vol opdrachten.'},
+ macro:{type:'W16',titel:'Doe het echt',intro:'Lees de tekst. Voer dan elke opdracht uit door op de woorden te tikken.',
+  tekst:'Op zaterdag gaat Lina met haar hond Max naar het park. Ze neemt een bal, een frisbee en een fles water mee. In het park ziet ze een eend, een eekhoorn en twee duiven. Om drie uur komt haar vriend Yusuf ook. Samen eten ze een appel en een banaan.',
+  taken:[
+   {t:'mark',stijl:'under',w:'onderlijnen',q:'Onderlijn alle dieren in de tekst.',need:['hond','eend','eekhoorn','duiven']},
+   {t:'mark',stijl:'circle',w:'omcirkelen',q:'Omcirkel de namen van personen.',need:['Lina','Yusuf']},
+   {t:'mark',stijl:'mark',w:'aanduiden',q:'Duid aan hoe laat Yusuf komt.',need:['drie'],ok:['uur','Om']},
+   {t:'cross',w:'aankruisen',q:'Kruis aan wat Lina meeneemt naar het park.',opts:[['een bal',1],['een frisbee',1],['een fles water',1],['een paraplu',0],['haar fiets',0]]},
+   {t:'fill',w:'invullen',q:'Vul in: In het park ziet Lina twee ___.',a:['duiven']}
+  ]}},
+{id:'C1-2',cat:'C1',nr:2,titel:'Schrijf-woorden',woorden:['noteren','opsommen','beschrijven','aanvullen','schrappen'],
+ sit:{school:'Je leraar geschiedenis geeft een opdracht over de Romeinen.',sport:'Na de match maak je een kort verslag voor de clubsite.',gaming:'Je maakt een lijstje met tips voor een vriend die met je game begint.',muziek:'Je maakt een fiche over je favoriete zanger voor de klas.',natuur:'Je maakt een fiche over een dier voor de les wetenschappen.',koken:'Je schrijft een boodschappenlijst voor een verjaardagstaart.',techniek:'Je houdt een logboek bij van je knutselproject.'},
+ macro:{type:'W16',titel:'Doe het echt',intro:'Lees de tekst. Voer dan elke opdracht uit.',
+  tekst:'Kim geeft zaterdag 14 juni een feest. Ze maakt een lijstje: melk, bloem, eieren, hamer, suiker en appelsap. Het feest begint om twee uur in de tuin. Kim wil een grote chocoladetaart bakken. Haar vrienden Noor en Amir helpen mee.',
+  taken:[
+   {t:'mark',stijl:'strike',w:'schrappen',q:'Schrap het woord in het lijstje dat niet bij boodschappen voor een feest past.',need:['hamer']},
+   {t:'type',w:'noteren',q:'Noteer de datum van het feest.',all:['14','juni'],voorbeeld:'14 juni'},
+   {t:'type',w:'opsommen',q:'Som drie dingen op die Kim moet kopen. Zet komma\'s ertussen.',lijst:['melk','bloem','eieren','suiker','appelsap'],min:3,voorbeeld:'melk, bloem, eieren'},
+   {t:'fill',w:'aanvullen',q:'Vul aan: Kim wil een grote ___ bakken.',a:['chocoladetaart','taart']},
+   {t:'choice',w:'beschrijven',q:'Welke zin beschrijft het feest het best?',opts:[['Een feest in de tuin, op zaterdag om twee uur, met taart.',1],['Een les in de klas op maandagochtend.',0],['Een wedstrijd in de sporthal.',0]]}
+  ]}},
+{id:'C1-3',cat:'C1',nr:3,titel:'Zeg het anders',woorden:['omkringen','onderstrepen','doorstrepen','markeren','afvinken'],
+ sit:{school:'Leraren gebruiken soms andere woorden voor dezelfde opdracht.',sport:'Twee trainers geven dezelfde oefening, maar ze zeggen het anders.',gaming:'In twee games heet dezelfde knop anders.',muziek:'Twee zangers zingen hetzelfde lied, maar met andere woorden.',natuur:'In twee natuurboekjes staat dezelfde opdracht, anders gezegd.',koken:'Twee recepten zeggen hetzelfde, maar met andere woorden.',techniek:'Twee handleidingen leggen dezelfde stap anders uit.'},
+ macro:{type:'W16',titel:'Doe het echt',intro:'Lees de checklist. Voer dan elke opdracht uit.',
+  tekst:'Checklist voor de uitstap naar zee. Neem je lunchpakket, een regenjas en een pet mee. Vergeet je zwemgerief niet, want om elf uur gaan we zwemmen. De bus vertrekt om acht uur aan de schoolpoort. De gsm blijft in de boekentas.',
+  taken:[
+   {t:'mark',stijl:'under',w:'onderstrepen',q:'Onderstreep alles wat je moet meenemen.',need:['lunchpakket','regenjas','pet','zwemgerief']},
+   {t:'mark',stijl:'circle',w:'omkringen',q:'Omkring het uur waarop de bus vertrekt.',need:['acht'],ok:['uur','om']},
+   {t:'mark',stijl:'mark',w:'markeren',q:'Markeer waar de bus vertrekt.',need:['schoolpoort'],ok:['aan','de']},
+   {t:'mark',stijl:'strike',w:'doorstrepen',q:'Streep door wat in de boekentas moet blijven.',need:['gsm']},
+   {t:'cross',w:'afvinken',q:'Vink af wat waar is.',opts:[['We gaan zwemmen.',1],['De bus vertrekt om tien uur.',0],['Je neemt een pet mee.',1],['Je mag je gsm gebruiken op de bus.',0]]}
+  ]}},
+{id:'C1-4',cat:'C1',nr:4,titel:'Vertel-woorden',woorden:['benoemen','opnoemen','omschrijven','toelichten'],
+ sit:{school:'In elk vak krijg je vragen waarbij je iets moet zeggen of uitleggen.',sport:'Je coach vraagt wat er goed en minder goed ging in de match.',gaming:'Je legt een nieuwe speler uit hoe de game werkt.',muziek:'Je vertelt de klas over je favoriete serie.',natuur:'Een gids vraagt je welke vogels je hoorde in het bos.',koken:'Je legt uit hoe jouw lievelingsgerecht gemaakt wordt.',techniek:'Je stelt je uitvinding voor aan een jury.'},
+ macro:{type:'W15',titel:'Opdrachtdecoder',intro:'Dit zijn echte opdrachten uit andere vakken. Wat moet je precies doen?',
+  taken:[
+   {t:'choice',w:'benoemen',vak:'Aardrijkskunde',opd:'Benoem de landen die aan België grenzen.',q:'Wat moet je doen?',opts:[['De namen geven van de buurlanden van België',1],['Een kaart van België tekenen',0],['Uitleggen waarom België klein is',0]]},
+   {t:'choice',w:'omschrijven',vak:'Wetenschappen',opd:'Omschrijf wat een zoogdier is.',q:'Wat moet je doen?',opts:[['Met eigen woorden uitleggen wat een zoogdier is',1],['Vijf zoogdieren opnoemen',0],['Een zoogdier tekenen',0]]},
+   {t:'choice',w:'opnoemen',vak:'Geschiedenis',opd:'Noem drie uitvindingen van de Romeinen op.',q:'Wat moet je doen?',opts:[['Drie uitvindingen na elkaar noemen',1],['Uitleggen hoe één uitvinding werkt',0],['Eén uitvinding tekenen',0]]},
+   {t:'choice',w:'toelichten',vak:'Nederlands',opd:'Welk boek lees je het liefst? Licht je antwoord toe.',q:'Wat moet je doen?',opts:[['De titel geven en uitleggen waarom je dat boek kiest',1],['Alleen de titel van het boek geven',0],['Het hele boek overschrijven',0]]},
+   {t:'order',vak:'Wiskunde',opd:'Lees de vraag, benoem de vorm, omschrijf hoe je de oppervlakte berekent en licht je antwoord toe met een tekening.',q:'Zet de stappen in de juiste volgorde.',items:['De vraag lezen','De vorm benoemen','Omschrijven hoe je de oppervlakte berekent','Je antwoord toelichten met een tekening']}
+  ]}},
+{id:'C1-5',cat:'C1',nr:5,titel:'Orde-woorden',woorden:['samenvatten','rangschikken','aflezen','schetsen'],
+ sit:{school:'Je verwerkt de resultaten van een sportdag voor de schoolkrant.',sport:'Je houdt de scores bij van een tornooi.',gaming:'Je bekijkt het klassement van een online toernooi.',muziek:'Je bekijkt de hitlijst van deze week.',natuur:'Je telt vogels in de tuin en zet de aantallen in een tabel.',koken:'Je vergelijkt hoeveel suiker er in verschillende snoepjes zit.',techniek:'Je meet hoe ver je zelfgemaakte raket vliegt.'},
+ macro:{type:'W16',titel:'Doe het echt',intro:'Bekijk de tabel en lees de tekst. Voer dan elke opdracht uit.',
+  tekst:'Klas 1B hield een sportdag. Vier ploegen speelden tegen elkaar. Ze hielden de punten bij in een tabel. Daarna maakten ze een kort stukje voor de schoolkrant.',
+  tabel:[['Ploeg','Punten'],['Rood','18'],['Blauw','25'],['Groen','12'],['Geel','21']],
+  taken:[
+   {t:'choice',w:'aflezen',q:'Lees in de tabel af hoeveel punten ploeg Geel heeft.',opts:[['21',1],['25',0],['12',0]]},
+   {t:'order',w:'rangschikken',q:'Rangschik de ploegen van meeste naar minste punten.',items:['Blauw','Geel','Rood','Groen']},
+   {t:'choice',w:'samenvatten',q:'Welke zin vat de sportdag het best samen?',opts:[['Klas 1B hield een sportdag en ploeg Blauw won met 25 punten.',1],['Ploeg Groen had 12 punten.',0],['Er waren vier kleuren.',0]]},
+   {t:'choice',w:'schetsen',q:'Je moet een schets maken van het podium. Wat doe je?',opts:[['Ik teken snel de vorm van het podium, zonder details.',1],['Ik schrijf een tekst over het podium.',0],['Ik neem een foto van het podium.',0]]}
+  ]}},
+{id:'C1-6',cat:'C1',nr:6,titel:'Check-woorden',woorden:['nakijken','verbeteren','corrigeren','aanwijzing'],
+ sit:{school:'Je krijgt je toets terug en mag je fouten zelf verbeteren.',sport:'Je bekijkt de video van je match om je fouten te vinden.',gaming:'Je zit vast in een level en zoekt een hint.',muziek:'Je oefent een liedje en luistert waar je nog fout zingt.',natuur:'Je zoekt in een natuurboek of je de juiste vogel gezien hebt.',koken:'Je proeft je saus en past ze nog wat aan.',techniek:'Je robot doet niet wat hij moet, dus je zoekt de fout.'},
+ macro:{type:'W16',titel:'Doe het echt',intro:'In deze tekst staan twee spelfouten. Zoek en verbeter ze.',
+  tekst:'Gisteren gingen wij naar het zwembat. Mijn vriend Tom sprong als eerste in het water. Het water was heel koud, maar wij hadden veel plezier. Na het zwemmen aten we een lekkere wafel. Om vijf uur fietsde we samen naar huis.',
+  taken:[
+   {t:'mark',stijl:'error',w:'nakijken',q:'Kijk de tekst na. Duid de twee fouten aan.',need:['zwembat','fietsde']},
+   {t:'fill',w:'verbeteren',q:'Verbeter de eerste fout: zwembat wordt ___.',a:['zwembad']},
+   {t:'fill',w:'corrigeren',q:'Corrigeer de tweede fout: fietsde wordt ___.',a:['fietsten']},
+   {t:'choice',w:'aanwijzing',q:'Welke aanwijzing helpt je bij het woord zwembat?',opts:[['Maak het woord langer: zwembaden. Je hoort een d.',1],['Tel het aantal letters.',0],['Zoek het woord in je rekenboek.',0]]}
+  ]}},
+{id:'C2-1',cat:'C2',nr:1,titel:'Klaar voor de toets',woorden:['agenda','planning','toets','leerstof','voorbereiding'],
+ sit:{school:'Volgende week heb je drie toetsen. Hoe pak je dat aan?',sport:'Je wil klaar zijn voor de grote wedstrijd van zondag.',gaming:'Je wil het volgende level halen, maar je hebt ook huiswerk.',muziek:'Je oefent voor een optreden op het schoolfeest.',natuur:'Je klas maakt een uitstap naar de zoo en jij helpt organiseren.',koken:'Je kookt zaterdag een driegangenmenu voor je familie.',techniek:'Je moet tegen het einde van de maand een robot bouwen.'},
+ macro:{type:'W17',titel:'Lezen met doelwoorden',intro:'Lees de tekst goed. Beantwoord daarna de vragen.',
+  tekst:'Mo heeft volgende week een toets geschiedenis. In zijn agenda ziet hij dat de toets op donderdag is. De leerstof is hoofdstuk 2: de Romeinen. Mo maakt een planning. Op maandag leest hij de tekst. Op dinsdag maakt hij een schema. Op woensdag stelt hij zichzelf vragen. Zijn zus zegt: "Een goede voorbereiding is het halve werk." Op donderdag voelt Mo zich klaar voor de toets.',
+  taken:[
+   {t:'choice',q:'Waarover gaat de tekst?',opts:[['Hoe Mo zich voorbereidt op een toets',1],['Wat de Romeinen bouwden',0],['Waarom Mo een zus heeft',0]]},
+   {t:'choice',w:'agenda',q:'Wanneer is de toets?',opts:[['op donderdag',1],['op maandag',0],['op woensdag',0]]},
+   {t:'choice',w:'leerstof',q:'Wat is de leerstof?',opts:[['hoofdstuk 2: de Romeinen',1],['de agenda van Mo',0],['een schema',0]]},
+   {t:'order',w:'planning',q:'Zet de planning van Mo in de juiste volgorde.',items:['de tekst lezen','een schema maken','zichzelf vragen stellen','de toets maken']},
+   {t:'choice',w:'voorbereiding',q:'Wat bedoelt de zus met haar zin?',opts:[['Als je je goed voorbereidt, is je werk al half klaar.',1],['Je moet maar de helft leren.',0],['Een toets is maar half zo moeilijk.',0]]}
+  ]}},
+{id:'C5-1',cat:'C5',nr:1,titel:'Eerst, dan en dus',woorden:['daardoor','daarna','vervolgens','kortom','voordat'],
+ sit:{school:'In teksten staan kleine woorden die tonen hoe zinnen bij elkaar horen.',sport:'Een sportverslaggever vertelt hoe de match verliep.',gaming:'Een gamer legt in een filmpje uit hoe je een level haalt.',muziek:'Een zangeres vertelt hoe haar eerste concert verliep.',natuur:'Een boswachter vertelt wat er gebeurt als het lang niet regent.',koken:'Een chef legt stap voor stap een recept uit.',techniek:'Een uitvinder vertelt hoe hij zijn robot bouwde.'},
+ macro:{type:'W17',titel:'Lezen met doelwoorden',intro:'Lees het verslag. Let op de woorden die zinnen verbinden.',
+  tekst:'Vorige zaterdag deed ons team mee aan een voetbaltoernooi. Voordat de eerste match begon, deden we een goede opwarming. Daardoor waren we klaar om te spelen. In de eerste match scoorde Sara twee keer. Daarna verloren we nipt van de ploeg uit Gent. Vervolgens wonnen we de halve finale met 3-1. In de finale bleef het lang 0-0, maar in de laatste minuut scoorde Jonas. Kortom: we wonnen de beker!',
+  taken:[
+   {t:'choice',q:'Waarover gaat de tekst?',opts:[['Hoe het team een voetbaltoernooi won',1],['Hoe je een goede opwarming doet',0],['Waarom Gent een goede ploeg heeft',0]]},
+   {t:'choice',w:'voordat',q:'Wat gebeurde er voordat de eerste match begon?',opts:[['Het team deed een opwarming.',1],['Sara scoorde twee keer.',0],['Het team won de beker.',0]]},
+   {t:'choice',w:'daardoor',q:'Welk verband toont daardoor in de tekst?',opts:[['een gevolg: ze waren klaar door de opwarming',1],['een tijd: later op de dag',0],['een samenvatting van alles',0]]},
+   {t:'order',w:'vervolgens',q:'Zet de gebeurtenissen in de juiste volgorde.',items:['opwarming','Sara scoort twee keer','verlies tegen Gent','halve finale gewonnen','Jonas scoort in de finale']},
+   {t:'choice',w:'kortom',q:'Welke zin is een samenvatting?',opts:[['Kortom: we wonnen de beker!',1],['Daarna verloren we nipt van de ploeg uit Gent.',0],['Vervolgens wonnen we de halve finale met 3-1.',0]]}
+  ]}}
+];
+
+const MISSIES = {
+ C1:{id:'M-C1',titel:'Help Amir op zijn eerste schooldag',e:'🧑‍🎓',
+  intro:'Amir is nieuw op school. Hij spreekt al goed Nederlands, maar kent nog niet alle opdrachtwoorden. Help jij hem de dag door?',
+  taken:[
+   {t:'choice',verhaal:'Amir krijgt zijn lessenrooster. De leraar zegt: "Duid op je rooster aan wanneer je turnen hebt."',q:'Wat moet Amir doen?',opts:[['Op het rooster laten zien wanneer hij turnen heeft',1],['Een nieuw rooster tekenen',0],['Meteen naar de turnzaal lopen',0]]},
+   {t:'mark',stijl:'under',verhaal:'Dit is een stukje van zijn rooster.',tekst:'Maandag: wiskunde, Nederlands, turnen. Dinsdag: Frans, geschiedenis, muziek.',q:'Onderlijn de dag waarop Amir turnen heeft.',need:['Maandag']},
+   {t:'mark',stijl:'circle',verhaal:'Amir wil weten welke lessen over talen gaan.',tekst:'Maandag: wiskunde, Nederlands, turnen. Dinsdag: Frans, geschiedenis, muziek.',q:'Omcirkel de taalvakken.',need:['Nederlands','Frans']},
+   {t:'choice',verhaal:'In de les Frans staat op het bord: "Vul de woorden aan die ontbreken. Kijk daarna je antwoorden na."',q:'Wat doet Amir eerst?',opts:[['Hij schrijft de woorden die ontbreken.',1],['Hij controleert zijn antwoorden.',0],['Hij leest een boek.',0]]},
+   {t:'order',verhaal:'In de les wetenschappen krijgt Amir deze opdracht: "Lees de tekst, onderlijn de dieren, som ze op in je schrift en schets één dier."',q:'Zet de stappen in de juiste volgorde.',items:['De tekst lezen','De dieren onderlijnen','De dieren opsommen in je schrift','Eén dier schetsen']},
+   {t:'choice',verhaal:'Op het einde van de dag zegt de leraar: "Vink in je agenda af wat je vandaag gedaan hebt."',q:'Wat doet Amir?',opts:[['Hij zet een vinkje bij wat klaar is.',1],['Hij streept zijn hele agenda door.',0],['Hij geeft zijn agenda af.',0]]},
+   {t:'choice',verhaal:'Amir wil zijn nieuwe vriend Noah helpen met een moeilijk woord.',q:'Welke uitleg past bij omschrijven?',opts:[['Met andere woorden zeggen wat iets is',1],['Een rondje rond iets tekenen',0],['Een getal op een meter lezen',0]]}
+  ]}
+};
+
+</script>
+<script>
+{
+'use strict';
+/* ===== hulpjes ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\[\[(.+?)\]\]/g,'<b>$1</b>');
+const plain=s=>String(s).replace(/\[\[|\]\]/g,'');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+const norm=s=>String(s).toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'').trim();
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const KEYS='ABCDEF';
+
+const I={
+ speak:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg>',
+ flame:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.3-4 2.5-5 .2 2 1 3 2 3.5C11 9 10.5 5.5 12 2z" fill="currentColor"/></svg>',
+ kist:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM4.5 5h15L21 10H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 13.5h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+ check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>'
+};
+const AVATARS=['🦊','🐼','🐯','🦉','🐸','🐙','🦄','🐺','🐨','🦁','🐧','🐢'];
+const LV=[0,100,300,600,1000,1500,2100,2800,3600,4500,5500,6600,7800,9100,10500];
+const LVN=['Woordverkenner','Woordspeurder','Woordjager','Woordkenner','Woordbouwer','Woordverzamelaar','Woordexpert','Woordtovenaar','Woordkampioen','Woordmeester','Woordgenie','Woordheld','Woordster','Woordkoning','Woordlegende'];
+const INTERVAL={1:1,2:2,3:4,4:7,5:14};
+const DAGEN=['zo','ma','di','wo','do','vr','za'];
+const STIJL={under:{n:'onderlijnen',c:'m-under'},circle:{n:'omcirkelen',c:'m-circle'},mark:{n:'aanduiden met fluo',c:'m-mark'},strike:{n:'doorstrepen',c:'m-strike'},error:{n:'fout aanduiden',c:'m-error'}};
+const CAT=Object.fromEntries(CATEGORIEEN.map(c=>[c.id,c]));
+const SET=Object.fromEntries(SETS.map(s=>[s.id,s]));
+
+/* ===== opslag ===== */
+const KEY='woordstart.v1';
+let DB={cur:null,p:{}};
+try{DB=JSON.parse(localStorage.getItem(KEY))||DB}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+let P=DB.cur&&DB.p[DB.cur]||null;
+const newProfile=(naam,klas,av,wereld)=>({id:'p'+Date.now(),naam,klas,av,wereld,xp:0,dag:{},stars:{},done:{},w:{},badges:{},missies:{},best:{combo:0},n:{luister:0,naHint:0,speur:0,herhaal:0,vragen:0,eerste:0},set:{lees:true,leesVraag:false,groot:false,demo:false}});
+
+/* ===== punten, niveau, reeks ===== */
+const lvl=xp=>{let i=0;while(i<LV.length-1&&xp>=LV[i+1])i++;const min=LV[i],max=LV[i+1]??null;return{n:i+1,naam:LVN[i],min,max,pct:max?Math.round((xp-min)/(max-min)*100):100,rest:max?max-xp:0}};
+const streak=p=>{let d=today();if(!p.dag[d])d=addDays(d,-1);let n=0;while(p.dag[d]){n++;d=addDays(d,-1)}return n};
+const starsTotal=p=>Object.values(p.stars).reduce((a,b)=>a+b,0);
+function addXP(n){
+ if(!n)return;const before=lvl(P.xp).n;P.xp+=n;const d=today();P.dag[d]=(P.dag[d]||0)+n;
+ const after=lvl(P.xp);if(after.n>before){if(S&&S.steps&&cur().t!=='res'){S.pendingLvl=after;toast('🎉',`Level ${after.n}: ${after.naam}`,'Je bent een level gestegen!')}else setTimeout(()=>levelUp(after),900)}
+}
+const BADGES=[
+ {id:'eerste',e:'🚀',naam:'Eerste set',tip:'Rond je eerste set af.',ok:p=>Object.keys(p.done).length>=1},
+ {id:'top',e:'🌟',naam:'Topscore',tip:'Haal drie sterren voor een set.',ok:p=>Object.values(p.stars).some(s=>s>=3)},
+ {id:'reeks5',e:'🔥',naam:'Op dreef',tip:'Geef 5 juiste antwoorden op rij.',ok:p=>p.best.combo>=5},
+ {id:'reeks10',e:'☄️',naam:'Onstuitbaar',tip:'Geef 10 juiste antwoorden op rij.',ok:p=>p.best.combo>=10},
+ {id:'herhaler',e:'🔁',naam:'Herhaler',tip:'Rond een herhaalronde af.',ok:p=>p.n.herhaal>=1},
+ {id:'dag3',e:'📅',naam:'Volhouder',tip:'Oefen drie dagen op rij.',ok:p=>streak(p)>=3},
+ {id:'luister',e:'🎧',naam:'Luisteraar',tip:'Laat twintig keer iets voorlezen.',ok:p=>p.n.luister>=20},
+ {id:'doorzetter',e:'💪',naam:'Doorzetter',tip:'Vind tien keer het juiste antwoord na een hint.',ok:p=>p.n.naHint>=10},
+ {id:'speur',e:'🕵️',naam:'Speurneus',tip:'Gebruik vijf keer de Woordspeurder.',ok:p=>p.n.speur>=5},
+ {id:'kist10',e:'💎',naam:'Verzamelaar',tip:'Zet tien woorden in bak 3 of hoger.',ok:p=>Object.values(p.w).filter(x=>x.bak>=3).length>=10},
+ {id:'c1',e:'🎯',naam:'Opdrachtkampioen',tip:'Rond alle sets van Wat moet ik doen? af.',ok:p=>SETS.filter(s=>s.cat==='C1').every(s=>p.done[s.id])},
+ {id:'missie',e:'🏅',naam:'Missie volbracht',tip:'Rond je eerste missie af.',ok:p=>Object.keys(p.missies).length>=1}
+];
+function checkBadges(){
+ const nieuw=[];for(const b of BADGES){if(!P.badges[b.id]&&b.ok(P)){P.badges[b.id]=today();nieuw.push(b)}}
+ nieuw.forEach((b,i)=>setTimeout(()=>toast(b.e,`Nieuwe badge: ${b.naam}`,b.tip),300+i*900));
+ if(S)S.badges.push(...nieuw);save();return nieuw;
+}
+
+/* ===== voorlezen ===== */
+let voice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/nl[-_]BE/i.test(v.lang))||vs.find(v=>/^nl/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t,tel=true){
+ try{if(!('speechSynthesis' in window))return toast('🔇','Voorlezen lukt niet op dit toestel','Vraag je leraar om hulp.');
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t).replace(/___/g,'...'));u.lang=voice?voice.lang:'nl-BE';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u);
+  if(tel&&P){P.n.luister++;checkBadges()}}catch(e){}
+}
+
+/* ===== meldingen, dialogen, confetti ===== */
+let toastBox=null;
+function toast(e,t,s=''){
+ if(!toastBox){toastBox=document.createElement('div');toastBox.className='toasts';toastBox.setAttribute('aria-live','polite');document.body.append(toastBox)}
+ const d=document.createElement('div');d.className='toast';d.innerHTML=`<div class="e">${e}</div><div><b>${esc(t)}</b>${s?`<div style="font-size:14px;opacity:.85">${esc(s)}</div>`:''}</div>`;
+ toastBox.append(d);setTimeout(()=>d.remove(),3200);
+}
+function modal(html,cls=''){
+ closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="mbox ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+ m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.append(m);const f=m.querySelector('button');if(f)f.focus();
+}
+const closeModal=()=>{const m=$('#modal');if(m)m.remove()};
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=document.createElement('canvas');c.className='fx';document.body.append(c);const x=c.getContext('2d');
+ const W=c.width=innerWidth,H=c.height=innerHeight,cols=['#3d5afe','#0ca678','#ffc21a','#ff6b2c','#d6336c','#1098ad'];
+ const ps=Array.from({length:130},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*8+5,r:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
+ let t=0;const step=()=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<110)requestAnimationFrame(step);else c.remove()};step();
+}
+function levelUp(L){
+ confetti();
+ modal(`<div class="e">🎉</div><h2>Nieuw level!</h2><p>Je bent nu level ${L.n}: <b>${esc(L.naam)}</b>.</p><button class="btn pri wide" data-act="closeModal">Super!</button>`);
+}
+
+/* ===== woorden, bakken ===== */
+const wst=w=>P.w[w]||(P.w[w]={bak:0,due:null,goed:0,fout:0,zelf:null});
+function setBak(w,bak){const s=wst(w);s.bak=Math.max(1,Math.min(5,bak));s.due=addDays(today(),INTERVAL[s.bak])}
+const dueWords=()=>Object.entries(P.w).filter(([w,s])=>s.bak>0&&s.due&&s.due<=today()&&WOORDEN[w]).map(([w])=>w);
+const learned=()=>Object.entries(P.w).filter(([w,s])=>s.bak>0&&WOORDEN[w]).map(([w])=>w);
+const catWords=cid=>SETS.filter(s=>s.cat===cid).flatMap(s=>s.woorden);
+const setOpen=s=>P.set.demo||s.nr===1||!!P.done[SETS.find(x=>x.cat===s.cat&&x.nr===s.nr-1)?.id];
+const missionOpen=cid=>P.set.demo||SETS.filter(s=>s.cat===cid).every(s=>P.done[s.id]);
+function nextSet(){for(const c of CATEGORIEEN.filter(c=>c.actief))for(const s of SETS.filter(s=>s.cat===c.id))if(!P.done[s.id]&&setOpen(s))return s;return null}
+const setOfWord=w=>SETS.find(s=>s.woorden.includes(w));
+
+/* ===== navigatie ===== */
+let VIEW='home',VARG=null,S=null;
+function go(v,arg=null){VIEW=v;VARG=arg;S=v==='sessie'?S:null;render();window.scrollTo(0,0)}
+function render(){
+ document.body.classList.toggle('groot',!!P?.set.groot);
+ if(!P)return renderWelcome();
+ if(VIEW==='sessie'&&S)return renderSession();
+ const body=VIEW==='cat'?viewCat(VARG):VIEW==='score'?viewScore():VIEW==='instel'?viewSettings():viewHome();
+ app.innerHTML=`<div class="page">${body}<nav class="nav" aria-label="Menu">
+  <button class="${VIEW==='home'||VIEW==='cat'?'on':''}" data-act="nav" data-v="home">${I.kist}Woordenkist</button>
+  <button class="${VIEW==='score'?'on':''}" data-act="nav" data-v="score">${I.trophy}Scorebord</button>
+  <button class="${VIEW==='instel'?'on':''}" data-act="nav" data-v="instel">${I.gear}Instellingen</button></nav></div>`;
+}
+
+/* ===== welkom ===== */
+let W0={naam:'',klas:'',av:'🦊',wereld:'sport',stap:0};
+function renderWelcome(){
+ const prof=Object.values(DB.p);
+ const who=prof.length&&W0.stap===0?`<div class="panel stack"><h3>Wie ben jij?</h3>${prof.map(p=>`<button class="who" data-act="pickProfile" data-id="${p.id}"><span class="ava">${p.av}</span><span><b>${esc(p.naam)}</b><br><small class="muted">${esc(p.klas)} · level ${lvl(p.xp).n}</small></span><span class="muted">${I.back.replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</span></button>`).join('')}<button class="btn wide" data-act="newPlayer">Ik ben een nieuwe speler</button></div>`:'';
+ const form=!prof.length||W0.stap===1?`<form class="panel stack" id="wf" autocomplete="off">
+  <h3>Maak je speler</h3>
+  <div class="field"><label for="f-naam">Je voornaam</label><input class="txt" id="f-naam" maxlength="20" value="${esc(W0.naam)}" required></div>
+  <div class="field"><label for="f-klas">Je klas</label><input class="txt" id="f-klas" maxlength="8" placeholder="bv. 1B" value="${esc(W0.klas)}" required></div>
+  <div class="field"><label>Kies je avatar</label><div class="pickg">${AVATARS.map(a=>`<button type="button" class="pk ${a===W0.av?'on':''}" data-act="wAv" data-a="${a}" aria-label="avatar ${a}">${a}</button>`).join('')}</div></div>
+  <div class="field"><label>Waar hou jij van? Je oefenzinnen gaan daarover.</label><div class="wg">${WERELDEN.map(w=>`<button type="button" class="wb ${w.id===W0.wereld?'on':''}" data-act="wWereld" data-w="${w.id}"><span>${w.e}</span>${esc(w.naam)}</button>`).join('')}</div></div>
+  <button class="btn pri wide" type="submit">Start met WoordStart</button></form>`:'';
+ app.innerHTML=`<div class="welcome"><div class="wel"><div class="logo"><div class="mk">W</div><div><h1>WoordStart</h1><p>Leer de woorden die je op school elke dag nodig hebt.</p></div></div>${who}${form}</div></div>`;
+ const f=$('#wf');if(f){f.addEventListener('submit',e=>{e.preventDefault();const n=$('#f-naam').value.trim(),k=$('#f-klas').value.trim().toUpperCase();if(!n||!k)return;
+  const p=newProfile(cap(n),k,W0.av,W0.wereld);DB.p[p.id]=p;DB.cur=p.id;P=p;save();W0={naam:'',klas:'',av:'🦊',wereld:'sport',stap:0};go('home');setTimeout(()=>toast(p.av,`Welkom, ${p.naam}!`,'Tik op Vandaag oefenen om te starten.'),300)});
+  ['f-naam','f-klas'].forEach(id=>$('#'+id).addEventListener('input',e=>{W0[id==='f-naam'?'naam':'klas']=e.target.value}))}
+}
+
+/* ===== startpagina ===== */
+function topBand(){
+ const L=lvl(P.xp);
+ return `<header class="top"><div class="wrap"><div class="ava" aria-hidden="true">${P.av}</div>
+ <div><div class="hello">Hoi ${esc(P.naam)}!</div><div class="lvlchip">Level ${L.n} · ${esc(L.naam)} · ${P.xp} XP</div>
+ <div class="xpbar" role="progressbar" aria-valuenow="${L.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Op weg naar het volgende level"><i style="width:${L.pct}%"></i></div></div>
+ <div class="counters"><span class="cnt" title="Dagen op rij"><span class="f">${I.flame}</span>${streak(P)}</span><span class="cnt" title="Sterren"><span class="s">${I.star}</span>${starsTotal(P)}</span></div></div></header>`;
+}
+function viewHome(){
+ const due=dueWords(),nx=nextSet();
+ let big,t1,t2;
+ if(due.length){big='🔁';t1=`Herhaal ${Math.min(due.length,8)} woorden`;t2='Deze woorden komen vandaag terug uit je kist.'}
+ else if(nx){big=CAT[nx.cat].e;t1=`Set ${nx.nr}: ${nx.titel}`;t2=`${CAT[nx.cat].titel} · ${nx.woorden.length} nieuwe woorden`}
+ else{big='🏆';t1='Extra oefenen';t2='Alle sets van deze versie zijn klaar. Oefen je woorden nog eens.'}
+ const L=lvl(P.xp);
+ return topBand()+`<div class="today"><div class="wrap"><button class="cta" data-act="today"><span class="big" aria-hidden="true">${big}</span><span><small style="color:#5a5f87;font-weight:700">Vandaag oefenen</small><b>${esc(t1)}</b><span style="color:#5a5f87;font-size:15px">${esc(t2)}</span></span><span class="go">Start</span></button></div></div>
+ <main><div class="wrap"><section class="sec"><div class="sec-h"><div><h2>Mijn woordenkist</h2><p class="muted">${learned().length} woorden verzameld · nog ${L.rest} XP tot level ${L.n+1}</p></div></div>
+ <div class="cats">${[...CATEGORIEEN].sort((x,y)=>(y.actief?1:0)-(x.actief?1:0)).map(c=>{const ws=catWords(c.id),got=ws.filter(w=>P.w[w]?.bak>0).length,pct=c.actief&&ws.length?Math.round(got/c.woorden*100):0;
+  return `<button class="cat ${c.actief?'':'lock'}" style="--c:${c.kleur}" data-act="${c.actief?'openCat':'soon'}" data-c="${c.id}">
+   <span class="ic" aria-hidden="true">${c.e}</span>
+   <span><b>${esc(c.titel)}</b><small>${esc(c.sub)} · ${c.actief?`${got}/${c.woorden} woorden`:`${c.woorden} woorden`}</small>${c.actief?`<div class="bar"><i style="width:${pct}%"></i></div>`:`<span class="lk">${I.lock} binnenkort</span>`}</span></button>`}).join('')}</div></section></div></main>`;
+}
+
+/* ===== categorie ===== */
+function viewCat(cid){
+ const c=CAT[cid],sets=SETS.filter(s=>s.cat===cid),ws=catWords(cid);
+ const hoog=ws.filter(w=>P.w[w]?.bak>=4).length,pct=Math.round(hoog/c.woorden*100),mis=MISSIES[cid];
+ return `<header class="cathead" style="--c:${c.kleur}"><div class="wrap stack"><div class="row"><button class="ib on-brand" data-act="nav" data-v="home" aria-label="Terug">${I.back}</button><span style="font-size:40px" aria-hidden="true">${c.e}</span><div><h1 style="font-size:clamp(26px,5vw,36px)">${esc(c.titel)}</h1><p style="opacity:.9">${esc(c.sub)}</p></div></div></div></header>
+ <main><div class="wrap" style="--c:${c.kleur}"><section class="sec"><div class="sets">${sets.map(s=>{const open=setOpen(s),done=P.done[s.id],st=P.stars[s.id]||0;
+  return `<button class="set ${done?'done':''} ${open?'':'lock'}" data-act="${open?'startSet':'locked'}" data-s="${s.id}"><span class="nr">${done?I.check:s.nr}</span><span><b>Set ${s.nr}: ${esc(s.titel)}</b><div class="ws">${s.woorden.map(esc).join(' · ')}</div></span><span>${open?`<span class="stars" aria-label="${st} sterren">${[1,2,3].map(i=>`<span class="${i<=st?'on':''}">${I.star}</span>`).join('')}</span>`:`<span class="muted">${I.lock}</span>`}</span></button>`}).join('')}
+  ${sets.length<Math.ceil(c.woorden/5)?`<div class="set lock" style="cursor:default"><span class="nr">+</span><span><b>Meer sets in de volgende versie</b><div class="ws">Deze categorie telt ${c.woorden} kernwoorden.</div></span><span></span></div>`:''}
+  ${mis?`<button class="set mission ${missionOpen(cid)?'':'lock'}" data-act="${missionOpen(cid)?'startMission':'missionLocked'}" data-c="${cid}"><span class="nr" style="font-size:26px">${mis.e}</span><span><b>Missie: ${esc(mis.titel)}</b><div class="ws">${missionOpen(cid)?(P.missies[mis.id]?'Volbracht! Speel opnieuw voor extra XP.':'Ontgrendeld. Goed voor 50 XP.'):'Rond eerst alle sets van deze categorie af.'}</div></span><span>${missionOpen(cid)?(P.missies[mis.id]?`<span style="font-size:26px">🏅</span>`:''):`<span class="muted">${I.lock}</span>`}</span></button>`:''}
+ </div></section>
+ <section class="sec"><div class="panel stack"><h3>Klaar voor meer?</h3><p class="muted">Staan 80% van de woorden in bak 4 of 5, dan opent het volgende niveau van deze categorie, met nieuwe en moeilijkere woorden.</p><div class="bar thick"><i style="width:${Math.min(100,pct/.8)}%"></i></div><p><b>${hoog}</b> van de ${Math.ceil(c.woorden*.8)} woorden die je nodig hebt.</p></div></section></div></main>`;
+}
+
+/* ===== scorebord ===== */
+function viewScore(){
+ const L=lvl(P.xp),ws=Object.entries(P.w).filter(([w,s])=>s.bak>0);
+ const goed=Object.values(P.w).reduce((a,s)=>a+s.goed,0),fout=Object.values(P.w).reduce((a,s)=>a+s.fout,0);
+ const acc=P.n.vragen?Math.round(P.n.eerste/P.n.vragen*100):0;
+ const days=Array.from({length:7},(_,i)=>addDays(today(),i-6));const mx=Math.max(20,...days.map(d=>P.dag[d]||0));
+ const bk=[1,2,3,4,5].map(b=>ws.filter(([,s])=>s.bak===b).length),bmax=Math.max(1,...bk);
+ const maxStars=SETS.length*3;
+ return `<main><div class="wrap"><section class="sec stack">
+ <h1>Mijn scorebord</h1>
+ <div class="lvcard"><div class="ava">${P.av}</div><div><div class="lvnum">Level ${L.n} van ${LV.length}</div><div class="lvname">${esc(L.naam)}</div>
+  <div class="xpbar" style="height:16px"><i style="width:${L.pct}%"></i></div><p style="margin-top:6px;font-size:15px">${P.xp} XP${L.max?` · nog ${L.rest} XP tot ${esc(LVN[L.n])}`:' · hoogste level bereikt'}</p></div></div>
+ <div class="grid4">
+  <div class="stat"><b>${P.dag[today()]||0}</b><small>XP vandaag</small></div>
+  <div class="stat"><b style="color:var(--hot)">${streak(P)}</b><small>dagen op rij</small></div>
+  <div class="stat"><b style="color:#d49b00">${starsTotal(P)}<span style="font-size:16px;color:var(--muted)">/${maxStars}</span></b><small>sterren</small></div>
+  <div class="stat"><b>${ws.length}</b><small>woorden verzameld</small></div>
+  <div class="stat"><b>${acc}%</b><small>juist bij de eerste poging</small></div>
+  <div class="stat"><b>${P.best.combo}</b><small>langste reeks</small></div>
+ </div>
+ <div class="panel stack"><h3>Mijn week</h3><p class="muted">XP per dag, de laatste zeven dagen.</p>
+  <div class="week">${days.map(d=>{const v=P.dag[d]||0,[y,m,dd]=d.split('-').map(Number);return `<div class="day ${d===today()?'now':''}"><b>${v||''}</b><div class="col"><i style="height:${Math.max(3,v/mx*100)}%"></i></div><span>${DAGEN[new Date(y,m-1,dd).getDay()]}</span></div>`}).join('')}</div></div>
+ <div class="panel stack"><h3>Mijn woordenkist</h3><p class="muted">Elk woord zit in een bak. Juist geantwoord? Dan schuift het een bak op. Fout? Dan gaat het terug naar bak 1. In bak 5 ken je het echt.</p>
+  <div class="baks">${bk.map((n,i)=>`<div class="bk"><span class="bak b${i+1}">bak ${i+1}</span><div class="bar"><i style="width:${n/bmax*100}%;--c:${['#e8484a','#f08c00','#e8a100','#37b24d','#1c7ed6'][i]}"></i></div><span>${n}</span></div>`).join('')}</div></div>
+ <div class="panel stack"><h3>Categorieën</h3>${CATEGORIEEN.filter(c=>c.actief).map(c=>{const got=catWords(c.id).filter(w=>P.w[w]?.bak>0).length;return `<div class="catp" style="--c:${c.kleur}"><span>${c.e}</span><div><div style="font-size:15px;font-weight:600">${esc(c.titel)}</div><div class="bar"><i style="width:${got/c.woorden*100}%"></i></div></div><span style="text-align:right;font-weight:800">${got}/${c.woorden}</span></div>`}).join('')}</div>
+ <div class="panel stack"><h3>Badges <span class="muted" style="font-weight:600">${Object.keys(P.badges).length}/${BADGES.length}</span></h3>
+  <div class="badges">${BADGES.map(b=>`<div class="bdg ${P.badges[b.id]?'':'off'}"><div class="e" aria-hidden="true">${b.e}</div><b>${esc(b.naam)}</b><small>${esc(b.tip)}</small></div>`).join('')}</div></div>
+ <div class="panel stack"><h3>Mijn resultaat voor de leraar</h3><p class="muted">Kopieer je resultaten en plak ze in je opdracht op Smartschool.</p><button class="btn" data-act="exportCsv">Toon mijn resultaten</button></div>
+ </section></div></main>`;
+}
+
+/* ===== instellingen ===== */
+function viewSettings(){
+ const tg=(k,t,s)=>`<div class="tog"><div><b>${t}</b><div class="muted" style="font-size:14px">${s}</div></div><button class="sw ${P.set[k]?'on':''}" role="switch" aria-checked="${!!P.set[k]}" aria-label="${t}" data-act="toggle" data-k="${k}"></button></div>`;
+ return `<main><div class="wrap"><section class="sec stack"><h1>Instellingen</h1>
+ <div class="panel">${tg('lees','Woordkaarten voorlezen','Het woord wordt automatisch voorgelezen.')}${tg('leesVraag','Vragen voorlezen','Elke vraag wordt automatisch voorgelezen.')}${tg('groot','Grotere letters','Tekst wordt groter en luchtiger.')}</div>
+ <div class="panel stack"><h3>Mijn wereld</h3><p class="muted">Je oefenzinnen gaan over deze wereld.</p><div class="wg">${WERELDEN.map(w=>`<button class="wb ${w.id===P.wereld?'on':''}" data-act="setWereld" data-w="${w.id}"><span>${w.e}</span>${esc(w.naam)}</button>`).join('')}</div></div>
+ <div class="panel stack"><h3>Mijn avatar</h3><div class="pickg">${AVATARS.map(a=>`<button class="pk ${a===P.av?'on':''}" data-act="setAv" data-a="${a}" aria-label="avatar ${a}">${a}</button>`).join('')}</div></div>
+ <div class="panel stack"><h3>Voortgang bewaren</h3><p class="muted">Werk je op een gedeeld toestel? Kopieer je code en bewaar ze. Op een ander toestel plak je ze terug.</p><div class="row"><button class="btn" data-act="showCode">Toon mijn code</button><button class="btn" data-act="loadCode">Code inladen</button></div></div>
+ <div class="panel stack"><h3>Voor de leraar</h3>${tg('demo','Demomodus','Alle sets en missies zijn open, om de app te testen.')}<div class="row"><button class="btn" data-act="makeDue">Herhaalwoorden nu klaarzetten</button></div></div>
+ <div class="panel stack"><h3>Speler</h3><p class="muted">${esc(P.naam)} · ${esc(P.klas)}</p><div class="row"><button class="btn" data-act="switchPlayer">Andere speler</button><button class="btn" data-act="askDelete" style="color:var(--bad)">Speler wissen</button></div></div>
+ <p class="muted" style="font-size:14px">WoordStart · prototype met 37 woorden uit 3 categorieën · woorden uit de Streefwoordenlijst (DiaBe en KU Leuven, 2025).</p>
+ </section></div></main>`;
+}
+
+/* ===== sessie opbouwen ===== */
+function setSteps(s){
+ const ws=s.woorden,steps=[{t:'intro'}];
+ ws.forEach(w=>steps.push({t:'kaart',w}));
+ steps.push({t:'memory'});
+ shuffle(ws).forEach(w=>steps.push({t:'w3',w}));
+ shuffle(ws).filter(w=>!w.includes(' ')).slice(0,2).forEach(w=>steps.push({t:'w6',w}));
+ shuffle(ws).forEach(w=>steps.push({t:'w8',w}));
+ if(ws.some(w=>WOORDEN[w].brug))shuffle(ws).forEach(w=>steps.push({t:'w11',w}));
+ shuffle(ws).slice(0,2).forEach(w=>steps.push({t:'w9',w}));
+ s.macro.taken.forEach((k,i)=>steps.push({t:'task',k,i}));
+ steps.push({t:'res'});return steps;
+}
+function startSession(kind,ref){
+ const base={kind,i:0,xp:0,combo:0,perf:{},marks:{},badges:[],first:0,total:0,lvl0:lvl(P.xp).n};
+ if(kind==='set'){const s=SET[ref];S={...base,set:s,cat:s.cat,act:s.macro,steps:setSteps(s)}}
+ else if(kind==='missie'){const m=MISSIES[ref];S={...base,mis:m,cat:ref,act:m,steps:[{t:'mintro'},...m.taken.map((k,i)=>({t:'task',k,i})),{t:'res'}]}}
+ else{let ws=dueWords(),extra=false;if(!ws.length){ws=learned();extra=true}
+  ws=shuffle(ws).slice(0,8);if(!ws.length){toast('📦','Je kist is nog leeg','Speel eerst een set.');return}
+  S={...base,extra,woorden:ws,cat:null,steps:[...ws.map((w,i)=>({t:i%2?'w8':'w3',w,rep:true})),{t:'res'}]}}
+ VIEW='sessie';render();window.scrollTo(0,0);
+}
+
+/* ===== sessie tekenen ===== */
+const cur=()=>S.steps[S.i];
+const sessColor=()=>S.cat?CAT[S.cat].kleur:'#3d5afe';
+function renderSession(){
+ const st=cur(),n=S.steps.length-1,pct=Math.round(S.i/n*100);
+ const head=st.t==='res'?'':`<div class="ses-h"><div class="wrap"><button class="ib" data-act="quit" aria-label="Stoppen">${I.close}</button>
+  <div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Voortgang"><i style="width:${pct}%"></i></div>
+  <span class="combo" title="Reeks" aria-label="Reeks ${S.combo}">${S.combo>=2?`${I.flame}${S.combo}`:''}</span><span class="sxp">${I.bolt}${S.xp}</span></div></div>`;
+ app.innerHTML=`<div class="ses" style="--c:${sessColor()}">${head}<main class="stage" id="stage">${stepHTML(st)}</main><div class="dock" id="dock"><div class="in" id="dockin"></div></div></div>`;
+ setDock();bindStep(st);
+ if(P.set.leesVraag&&st.say)speak(st.say,false);
+}
+const kindTag=(e,t)=>`<div class="kind"><span aria-hidden="true">${e}</span>${esc(t)}</div>`;
+const spk=(txt,sm)=>`<button class="spk ${sm?'sm':''}" data-act="say" data-t="${esc(plain(txt))}" aria-label="Lees voor">${I.speak}</button>`;
+const speurBtn=()=>`<button class="btn speurb" data-act="speur" style="min-height:44px;padding:8px 14px;font-size:15px">${I.search} Woordspeurder</button>`;
+function demoHTML(d){
+ const t='woord';
+ if(d==='under')return `<span class="demo">Zo: <span class="m-under">${t}</span></span>`;
+ if(d==='circle')return `<span class="demo">Zo: <span class="m-circle" style="padding:0 6px">${t}</span></span>`;
+ if(d==='mark')return `<span class="demo">Zo: <span class="m-mark" style="padding:0 4px">${t}</span></span>`;
+ if(d==='strike')return `<span class="demo">Zo: <span class="m-strike">${t}</span></span>`;
+ if(d==='cross')return `<span class="demo">Zo: <span class="box">✕</span> ja <span class="box"></span> nee</span>`;
+ if(d==='check')return `<span class="demo">Zo: <span class="box">✓</span> boeken <span class="box"></span> pennenzak</span>`;
+ if(d==='fill')return `<span class="demo">Zo: Ik heet <span style="border-bottom:2px dotted #141838;padding:0 6px;font-style:italic">Lina</span>.</span>`;
+ return '';
+}
+function stepHTML(st){
+ const W=st.w?WOORDEN[st.w]:null;
+ switch(st.t){
+ case 'intro':{const s=S.set,wd=WERELDEN.find(w=>w.id===P.wereld);st.say=s.sit[P.wereld]||s.sit.school;st.rate=st.rate||{};
+  return kindTag('🧭','Voorbereiden')+`<h2 style="margin-bottom:14px">Set ${s.nr}: ${esc(s.titel)}</h2>
+  <div class="situ"><span class="e" aria-hidden="true">${wd?wd.e:'🏫'}</span><div><p style="font-size:19px">${esc(st.say)}</p><p class="muted" style="margin-top:6px">Daar heb je deze woorden voor nodig. Welke ken je al?</p></div></div>
+  <div class="rate">${s.woorden.map(w=>`<div class="rrow">${spk(w,1)}<b>${esc(w)}</b><div class="rbtns">${[['ken','😎','ken ik'],['twijfel','🤔','twijfel'],['nieuw','🆕','nieuw']].map(([k,e,l])=>`<button class="rb ${st.rate[w]===k?'on':''}" data-act="rate" data-w="${esc(w)}" data-k="${k}" aria-pressed="${st.rate[w]===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join('')}</div></div>`).join('')}</div>`}
+ case 'mintro':{const m=S.mis;st.say=m.intro;return kindTag('🏅','Missie')+`<div class="res" style="text-align:left;justify-items:stretch"><div style="font-size:72px;text-align:center">${m.e}</div><h1>${esc(m.titel)}</h1><p style="font-size:19px">${esc(m.intro)}</p><p class="muted">Een missie heeft ${m.taken.length} opdrachten. Volbracht? Dan krijg je 50 XP extra en een badge.</p></div>`}
+ case 'kaart':{const k=S.set.woorden.indexOf(st.w)+1;st.say=W.w;
+  return kindTag('🃏',`Woordkaart ${k} van ${S.set.woorden.length}`)+`<article class="wcard"><div class="face"><div class="pic" aria-hidden="true">${W.e}</div><div><div class="word">${esc(W.w)}</div><div class="ws">${esc(W.ws)}</div></div>${spk(W.w)}</div>
+  <div class="body"><div><div class="lbl">Wat betekent het?</div><p style="font-size:19px">${esc(W.u)}</p></div>
+  <div><div class="lbl">Voorbeeld</div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><p style="font-size:19px;flex:1">${fmt(W.z)}</p>${spk(W.z,1)}</div></div>
+  ${W.demo?`<div>${demoHTML(W.demo)}</div>`:''}
+  <div><div class="lbl">Familie van dit woord</div><div class="fam">${W.f.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div></div></div></article>`}
+ case 'memory':{const ws=S.set.woorden;st.left=st.left||shuffle(ws);st.right=st.right||shuffle(ws);st.done=st.done||[];st.say='Zoek de paren. Tik op een woord en dan op de betekenis.';
+  return kindTag('🧠','Woordmemory')+`<div class="qrow"><div><p class="q">Welke betekenis hoort bij welk woord?</p><p class="muted">Tik op een woord en daarna op de betekenis.</p></div>${spk(st.say)}</div>
+  <div class="mem"><div class="mcol">${st.left.map(w=>`<button class="mt w ${st.done.includes(w)?'done':''} ${st.selL===w?'sel':''}" data-act="memL" data-w="${esc(w)}" ${st.done.includes(w)?'disabled':''}>${esc(w)}</button>`).join('')}</div>
+  <div class="mcol">${st.right.map(w=>`<button class="mt ${st.done.includes(w)?'done':''}" data-act="memR" data-w="${esc(w)}" ${st.done.includes(w)?'disabled':''}><span aria-hidden="true">${WOORDEN[w].e}</span> ${esc(WOORDEN[w].k)}</button>`).join('')}</div></div>`}
+ case 'w3':{st.opts=st.opts||shuffle(W.m.o.map((o,i)=>({o,ok:i===0})));st.say='Wat betekent het vette woord? '+plain(W.m.z);
+  return kindTag('🎯','Juiste betekenis')+`<div class="qrow"><div><p class="q">Wat betekent het vette woord?</p></div>${spk(st.say)}</div><div class="sent">${fmt(W.m.z)}</div>
+  <div class="opts">${st.opts.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}"><span class="k">${KEYS[i]}</span><span>${esc(o.o)}</span></button>`).join('')}</div>`}
+ case 'w6':{st.letters=st.letters||shuffle([...W.w]);st.got=st.got||[];st.hint=st.hint||0;st.say=W.w;
+  const slots=[...W.w].map((ch,i)=>{const v=i<st.hint?W.w[i]:st.got[i-st.hint];return `<span class="slot ${i<st.hint?'h':v?'f':''}">${v?esc(v):''}</span>`}).join('');
+  const used=[...st.used||[]];
+  return kindTag('👂','Hoor en schrijf')+`<p class="q" style="text-align:center">Luister en bouw het woord.</p><button class="spk bigspk" data-act="say" data-t="${esc(W.w)}" aria-label="Luister naar het woord">${I.speak}</button>
+  <div class="slots" aria-label="Jouw woord">${slots}</div><div class="tiles">${st.letters.map((l,i)=>i<0?'':`<button class="tile" data-act="tile" data-i="${i}" ${used.includes(i)||(st.lockIdx||[]).includes(i)?'disabled':''}>${esc(l)}</button>`).join('')}</div>
+  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-act="tileBack">Wis letter</button></div>`}
+ case 'w8':{const d=W.g.d||S.steps.filter(x=>x.t==='kaart').map(x=>x.w).filter(x=>x!==st.w).map(x=>WOORDEN[x].g.a);
+  st.opts=st.opts||shuffle([W.g.a,...shuffle(d).slice(0,2)]);st.say='Welk woord past op de lege plaats? '+W.g.z;
+  if(st.rep&&!W.g.d){const pool=learned().filter(x=>x!==st.w&&!WOORDEN[x].g.d).map(x=>WOORDEN[x].g.a);st.opts=st.opts.length===3?st.opts:shuffle([W.g.a,...shuffle(pool).slice(0,2)])}
+  return kindTag('🧩','Zinsgat')+`<div class="qrow"><div><p class="q">Welk woord past op de lege plaats?</p></div>${spk(st.say)}</div>
+  <div class="sent">${esc(W.g.z).replace('___',`<span class="gap" id="gap">${st.fill?esc(st.fill):'&nbsp;'}</span>`)}</div>
+  <div class="chips">${st.opts.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`}
+ case 'w9':{st.opts=st.opts||shuffle([{o:W.j,ok:true},{o:W.x,ok:false}]);st.say=`In welke zin is ${W.w} juist gebruikt?`;
+  return kindTag('⚖️','Juist of fout?')+`<div class="qrow"><div><p class="q">In welke zin is <b style="color:var(--brand-d)">${esc(W.w)}</b> juist gebruikt?</p></div>${spk(st.say)}</div>
+  <div class="opts">${st.opts.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}"><span class="k">${KEYS[i]}</span><span>${esc(o.o)}</span></button>`).join('')}</div>`}
+ case 'w11':{const b=W.brug;st.opts=st.opts||shuffle([b.ok,b.nee]);st.say=`Welk woord verbindt de zinnen? ${b.a} ${b.b}`;
+  return kindTag('🌉','Verbindingsbrug')+`<div class="qrow"><div><p class="q">Welk woord verbindt de twee zinnen het best?</p></div>${spk(st.say)}</div>
+  <div class="sent">${esc(b.a)} ${esc(b.b).replace('___',`<span class="gap">${st.fill?esc(st.fill):'&nbsp;'}</span>`)}</div>
+  <div class="chips">${st.opts.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+  <p class="muted" style="margin-top:14px">Denk aan het verband: ${Object.values(VERBANDEN).map(v=>`<span class="vb" style="margin:4px 4px 0 0">${v.e} ${v.naam}</span>`).join('')}</p>`}
+ case 'task':return taskHTML(st);
+ case 'res':return resHTML(st);
+ }
+ return '';
+}
+
+/* ----- macrotaken ----- */
+function tokens(tekst){return tekst.split(/\s+/).map((raw,i)=>({raw,n:norm(raw),i}))}
+function docHTML(tekst,st,tap){
+ const act=S.act,prevMarks=Object.entries(S.marks).filter(([k])=>+k!==st.i);
+ const toks=tokens(tekst);
+ const cls=i=>{const c=[];prevMarks.forEach(([k,set])=>{const tk=act.taken[k];if(tk.tekst===undefined||tk.tekst===st.k.tekst)if(set.includes(i))c.push(STIJL[tk.stijl].c)});
+  if((S.marks[st.i]||[]).includes(i))c.push(STIJL[st.k.stijl].c);if((st.show||[]).includes(i))c.push('m-miss');return c.join(' ')};
+ return `<div class="doc ${tap?'tap':''}">${toks.map(t=>tap?`<span class="tok ${cls(t.i)}" role="button" tabindex="0" data-act="tok" data-i="${t.i}">${esc(t.raw)}</span>`:`<span class="tok ${cls(t.i)}">${esc(t.raw)}</span>`).join(' ')}</div>`;
+}
+function taskHTML(st){
+ const act=S.act,k=st.k,mis=S.kind==='missie',total=act.taken.length;
+ const tekst=k.tekst||act.tekst;
+ let top=kindTag(mis?'🏅':act.type==='W15'?'🕵️':act.type==='W17'?'📖':'✍️',`${mis?'Missie':act.titel} · opdracht ${st.i+1} van ${total}`);
+ if(st.i===0&&act.intro&&!mis)top+=`<p class="muted" style="margin-bottom:12px">${esc(act.intro)}</p>`;
+ if(k.verhaal)top+=`<div class="verhaal"><span class="e" aria-hidden="true">${S.mis.e}</span><p style="font-size:18px">${esc(k.verhaal)}</p></div>`;
+ if(k.vak)top+=`<div class="doc"><div class="vak">${esc(k.vak)}</div><div class="opd">${esc(k.opd)}</div></div>`;
+ if(act.tabel&&!mis)top+=`<div style="overflow-x:auto"><table class="tb"><thead><tr>${act.tabel[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${act.tabel.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ if(tekst&&!k.vak)top+=docHTML(tekst,st,k.t==='mark');
+ st.say=k.q;
+ const tool=k.t==='mark'?`<div class="tool">Tik op de woorden. Zo duid je aan: <span class="${STIJL[k.stijl].c}" style="padding:0 6px;color:var(--ink)">woord</span></div>`:'';
+ let body='';
+ if(k.t==='choice'){st.opts=st.opts||shuffle(k.opts.map(([o,ok])=>({o,ok:!!ok})));body=`<div class="opts">${st.opts.map((o,i)=>`<button class="opt" data-act="pick" data-i="${i}"><span class="k">${KEYS[i]}</span><span>${esc(o.o)}</span></button>`).join('')}</div>`}
+ else if(k.t==='cross'){st.on=st.on||[];body=`<div class="opts">${k.opts.map(([o],i)=>`<button class="cb ${st.on.includes(i)?'on':''}" data-act="cross" data-i="${i}" aria-pressed="${st.on.includes(i)}"><span class="bx">${st.on.includes(i)?'✕':''}</span><span>${esc(o)}</span></button>`).join('')}</div>`}
+ else if(k.t==='fill'){body=`<label class="sr" for="inp">Antwoord</label><input class="txt" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Typ hier het woord">`}
+ else if(k.t==='type'){body=`<label class="sr" for="inp">Antwoord</label><input class="txt" id="inp" autocomplete="off" spellcheck="false" placeholder="bv. ${esc(k.voorbeeld||'')}">`}
+ else if(k.t==='order'){st.pool=st.pool||shuffle(k.items.map((t,i)=>i));st.seq=st.seq||[];
+  body=`<div class="ord"><div class="ordline" aria-label="Jouw volgorde">${st.seq.length?st.seq.map((ix,j)=>`<button class="it" data-act="ordOut" data-j="${j}"><b>${j+1}</b>${esc(k.items[ix])}</button>`).join(''):'<span class="muted" style="padding:8px">Tik hieronder op de stap die eerst komt.</span>'}</div>
+  <div class="ordpick">${st.pool.filter(ix=>!st.seq.includes(ix)).map(ix=>`<button class="opt" data-act="ordIn" data-ix="${ix}">${esc(k.items[ix])}</button>`).join('')}</div></div>`}
+ return top+`<div class="task">${tool}<div class="qrow" style="margin-bottom:12px"><div><p class="q" style="margin:0">${esc(k.q)}</p></div>${spk(k.q)}</div>${body}</div>`;
+}
+
+/* ----- resultaat ----- */
+function resHTML(st){
+ if(!st.done){finishSession();st.done=true}
+ const r=S.result;
+ const wl=r.words?`<div class="wlist">${r.words.map(([w,b,up])=>`<div class="wl"><span style="font-size:24px">${WOORDEN[w].e}</span><b>${esc(w)}</b><span class="bak b${b}">${up===null?'':up?'▲ ':'▼ '}bak ${b}</span></div>`).join('')}</div>`:'';
+ const bd=S.badges.length?`<div class="wlist">${S.badges.map(b=>`<div class="wl"><span style="font-size:28px">${b.e}</span><span><b>${esc(b.naam)}</b><br><small class="muted">${esc(b.tip)}</small></span><span class="bak b5">nieuw</span></div>`).join('')}</div>`:'';
+ const lv=r.lvl?`<div class="lvcard" style="width:100%;text-align:left"><div class="ava">🎉</div><div><div class="lvnum">Nieuw level!</div><div class="lvname">Level ${r.lvl.n}: ${esc(r.lvl.naam)}</div></div></div>`:'';
+ return `<div class="res"><div style="font-size:60px">${r.e}</div><h1>${esc(r.titel)}</h1>
+  ${r.stars!=null?`<div class="bigstars" aria-label="${r.stars} sterren">${[1,2,3].map(i=>`<span class="${i<=r.stars?'on':''}">${I.star}</span>`).join('')}</div>`:''}${lv}
+  <div class="tiles3"><div class="stat"><b style="color:var(--brand-d)">+${S.xp}</b><small>XP</small></div><div class="stat"><b>${S.total?Math.round(S.first/S.total*100):100}%</b><small>meteen juist</small></div><div class="stat"><b style="color:var(--hot)">${S.bestCombo||0}</b><small>beste reeks</small></div></div>
+  ${r.words?'<h3 style="justify-self:start">Je woorden in de kist</h3>'+wl:''}${bd?'<h3 style="justify-self:start">Nieuwe badges</h3>'+bd:''}</div>`;
+}
+
+/* ===== onderste balk ===== */
+function setDock(state){
+ const st=cur(),d=$('#dock'),din=$('#dockin');if(!d)return;
+ d.className='dock'+(state?' '+state.cls:'');
+ if(state){din.innerHTML=`<div class="fb" role="status"><span class="e" aria-hidden="true">${state.e}</span><div><span class="ft">${esc(state.t)}</span>${state.s?`<div>${state.s}</div>`:''}${state.pts?`<div class="pts">${state.pts}</div>`:''}</div></div><button class="btn ${state.cls==='hint'?'':'ok'}" data-act="${state.cls==='hint'?'retry':'next'}" id="dockbtn">${state.cls==='hint'?'Probeer opnieuw':'Verder'}</button>`;setTimeout(()=>$('#dockbtn')?.focus(),50);return}
+ let b='';
+ if(st.t==='intro')b=`<button class="btn pri" data-act="next" ${Object.keys(st.rate||{}).length<S.set.woorden.length?'disabled':''}>Verder naar de woordkaarten</button>`;
+ else if(st.t==='mintro')b=`<button class="btn pri" data-act="next">Start de missie</button>`;
+ else if(st.t==='kaart')b=`<button class="btn pri" data-act="next">Ik snap het</button>`;
+ else if(st.t==='memory')b=speurBtn();
+ else if(st.t==='task'&&['cross','fill','type','order','mark'].includes(st.k.t))b=`<div class="row" style="flex-wrap:nowrap">${speurBtn()}<button class="btn pri" style="flex:1" data-act="check" ${st.k.t==='order'&&(st.seq||[]).length<st.k.items.length?'disabled':''}>Controleer</button></div>`;
+ else if(st.t==='w6')b=speurBtn();
+ else if(st.t==='res'){const nx=S.kind==='set'?nextSet():null;b=`<div class="row" style="flex-wrap:nowrap">${nx&&nx.id!==S.set.id?`<button class="btn" style="flex:1" data-act="home">Woordenkist</button><button class="btn pri" style="flex:1" data-act="startSet" data-s="${nx.id}">Volgende set</button>`:`<button class="btn pri" style="flex:1" data-act="home">Naar mijn woordenkist</button>`}</div>`}
+ else b=speurBtn();
+ din.innerHTML=b;
+}
+
+/* ===== antwoorden beoordelen ===== */
+function rec(w,ok){if(!w||!S.perf)return;const p=S.perf[w]||(S.perf[w]={ok:0,n:0});p.n++;if(ok)p.ok++;const s=wst(w);ok?s.goed++:s.fout++}
+function hintFor(st){
+ const W=st.w?WOORDEN[st.w]:st.k?.w?WOORDEN[st.k.w]:null;
+ switch(st.t){
+  case 'w3':return `Denk aan deze zin: ${fmt(W.z)}`;
+  case 'w8':return `Zoek het woord dat betekent: ${esc(W.k)}.`;
+  case 'w9':return `${esc(W.w)} betekent: ${esc(W.k)}. In welke zin past dat?`;
+  case 'w11':{const v=VERBANDEN[W.brug.v];return `Welk verband zie je? ${v.e} ${esc(v.naam)}: ${esc(v.tip)}`}
+  case 'w6':return 'Kijk: de eerste letters staan er al. Luister nog eens.';
+  case 'task':{let h=st.k.t==='mark'?(st.fbExtra||'Lees de opdracht nog eens en kijk goed in de tekst.'):'Lees de opdracht nog eens rustig.';if(W)h+=` <b>${esc(W.w)}</b> betekent: ${esc(W.k)}.`;return h}
+ }
+ return '';
+}
+function answer(ok,show=''){
+ const st=cur();st.tries=(st.tries||0)+1;
+ const w=st.w||st.k?.w;
+ if(ok){
+  let pts=st.tries===1?10:5,extra='';
+  if(st.rep&&S.extra)pts=st.tries===1?3:1;
+  if(st.tries===1){S.combo++;S.first++;P.n.eerste++;if(S.combo>P.best.combo)P.best.combo=S.combo;if(S.combo>(S.bestCombo||0))S.bestCombo=S.combo;if(S.combo%3===0){pts+=5;extra=` · Reeks van ${S.combo}! +5 bonus`}}
+  else{S.combo=0;P.n.naHint++}
+  st.answered=true;S.total++;P.n.vragen++;S.xp+=pts;addXP(pts);rec(w,st.tries===1);
+  const praise=['Juist!','Top!','Goed zo!','Knap!','Helemaal juist!'][Math.floor(Math.random()*5)];
+  setDock({cls:'good',e:st.tries===1?'🎉':'👍',t:st.tries===1?praise:'Nu wel juist!',s:show,pts:`+${pts} XP${extra}`});
+  updHead();checkBadges();save();
+ }else if(st.tries===1){
+  S.combo=0;updHead();
+  setDock({cls:'hint',e:'🔎',t:'Bijna! Kijk nog eens.',s:hintFor(st)});
+ }else{
+  st.answered=true;S.total++;P.n.vragen++;rec(w,false);S.combo=0;updHead();
+  setDock({cls:'bad',e:'💡',t:'Dat was niet juist.',s:show});save();
+ }
+}
+function updHead(){const c=$('.combo'),x=$('.sxp');if(c)c.innerHTML=S.combo>=2?`${I.flame}${S.combo}`:'';if(x)x.innerHTML=`${I.bolt}${S.xp}`}
+
+/* ===== sessie afronden ===== */
+function finishSession(){
+ const acc=S.total?S.first/S.total:1;
+ if(S.kind==='set'){
+  const s=S.set,stars=acc>=.9?3:acc>=.7?2:1,eerder=!!P.done[s.id];
+  const bonus=eerder?10:20+stars*5;S.xp+=bonus;addXP(bonus);
+  P.done[s.id]=true;P.stars[s.id]=Math.max(P.stars[s.id]||0,stars);
+  const words=s.woorden.map(w=>{const p=S.perf[w]||{ok:0,n:0},perfect=p.n>0&&p.ok===p.n,st=wst(w),oud=st.bak;
+   const nb=oud===0?(perfect?2:1):(perfect?Math.max(oud,2):1);setBak(w,nb);return [w,nb,oud===0?null:nb>oud?true:nb<oud?false:null]});
+  S.result={e:stars===3?'🏆':stars===2?'🎉':'👏',titel:stars===3?'Fantastisch gedaan!':stars===2?'Goed gewerkt!':'Set afgerond!',stars,words};
+ }else if(S.kind==='missie'){
+  const first=!P.missies[S.mis.id];const b=first?50:15;S.xp+=b;addXP(b);P.missies[S.mis.id]=today();
+  S.result={e:'🏅',titel:first?'Missie volbracht!':'Missie opnieuw gehaald!',stars:null};
+ }else{
+  const words=S.woorden.map(w=>{const p=S.perf[w]||{ok:0,n:0},ok=p.n>0&&p.ok===p.n,st=wst(w),oud=st.bak;
+   if(S.extra){if(!ok){setBak(w,1);return [w,1,oud>1?false:null]}return [w,oud,null]}
+   const nb=ok?oud+1:1;setBak(w,nb);return [w,Math.min(5,nb),nb>oud?true:nb<oud?false:null]});
+  if(!S.extra){P.n.herhaal++;const b=10;S.xp+=b;addXP(b)}
+  S.result={e:'🔁',titel:S.extra?'Extra oefening klaar!':'Herhaalronde klaar!',stars:null,words};
+ }
+ checkBadges();save();setTimeout(confetti,200);
+ if(S.pendingLvl){S.result.lvl=S.pendingLvl;S.pendingLvl=null}
+}
+
+/* ===== stap-interactie ===== */
+function bindStep(st){
+ const inp=$('#inp');if(inp){inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT.check()}})}
+ if(st.t==='kaart'&&P.set.lees)setTimeout(()=>speak(WOORDEN[st.w].w,false),250);
+}
+function markOpts(i,okIdx,badIdx){
+ document.querySelectorAll('[data-act="pick"]').forEach((b,j)=>{if(j===okIdx)b.classList.add('ok');if(j===badIdx)b.classList.add('no');if(j===badIdx||okIdx!=null)b.disabled=true});
+}
+function evalTask(){
+ const st=cur(),k=st.k;
+ if(k.t==='cross'){const want=k.opts.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);const on=st.on||[];const ok=want.length===on.length&&want.every(i=>on.includes(i));
+  return {ok,show:`De juiste vakjes: ${want.map(i=>esc(k.opts[i][0])).join(', ')}.`}}
+ if(k.t==='fill'){const v=norm($('#inp').value);return {ok:k.a.map(norm).includes(v),show:`Het juiste woord is <b>${esc(k.a[0])}</b>.`}}
+ if(k.t==='type'){const raw=$('#inp').value.toLowerCase();
+  if(k.all)return {ok:k.all.every(a=>raw.includes(a.toLowerCase())),show:`Bijvoorbeeld: <b>${esc(k.voorbeeld)}</b>.`};
+  const parts=raw.split(/[,;\n]|\sen\s/).map(norm).filter(Boolean);const hit=new Set(parts.filter(p=>k.lijst.includes(p)));
+  return {ok:hit.size>=k.min,show:`Je kon kiezen uit: ${k.lijst.map(esc).join(', ')}.`}}
+ if(k.t==='order'){const ok=st.seq.every((ix,j)=>ix===j);return {ok,show:`De juiste volgorde: ${k.items.map((t,i)=>`${i+1}. ${esc(t)}`).join(' · ')}`}}
+ if(k.t==='mark'){const toks=tokens(k.tekst||S.act.tekst),sel=(S.marks[st.i]||[]).map(i=>toks[i].n);
+  const need=k.need.map(norm),okx=(k.ok||[]).map(norm);const found=need.filter(n=>sel.includes(n)),extra=sel.filter(n=>!need.includes(n)&&!okx.includes(n));
+  st.fbExtra=found.length<need.length?`Je vond er ${found.length} van de ${need.length}.${extra.length?' En je duidde ook iets aan dat er niet bij hoort.':''}`:extra.length?'Je duidde iets aan dat er niet bij hoort.':'';
+  return {ok:found.length===need.length&&!extra.length,show:`Het juiste antwoord: ${k.need.map(esc).join(', ')}.`,need}}
+ return {ok:false};
+}
+const ACT={
+ nav:d=>go(d.v),home:()=>go('home'),closeModal,
+ say:d=>speak(d.t),
+ newPlayer:()=>{W0.stap=1;renderWelcome()},
+ pickProfile:d=>{DB.cur=d.id;P=DB.p[d.id];save();go('home')},
+ wAv:d=>{W0.av=d.a;renderWelcome()},wWereld:d=>{W0.wereld=d.w;renderWelcome()},
+ today:()=>{if(dueWords().length)return startSession('herhaal');const nx=nextSet();if(nx)return startSession('set',nx.id);startSession('herhaal')},
+ openCat:d=>go('cat',d.c),
+ soon:d=>toast(CAT[d.c].e,`${CAT[d.c].titel} komt binnenkort`,`In deze versie kun je oefenen met 3 categorieën.`),
+ locked:()=>toast('🔒','Deze set is nog op slot','Rond eerst de set ervoor af.'),
+ missionLocked:()=>toast('🔒','De missie is nog op slot','Rond eerst alle sets van deze categorie af.'),
+ startSet:d=>startSession('set',d.s),startMission:d=>startSession('missie',d.c),
+ quit:()=>{if(cur().t==='res')return go('home');modal(`<div class="e">🤔</div><h2>Wil je stoppen?</h2><p>De XP die je al verdiende, hou je. De set telt pas als je hem afrondt.</p><div class="row" style="width:100%;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="closeModal">Verder spelen</button><button class="btn pri" style="flex:1" data-act="quitYes">Stoppen</button></div>`)},
+ quitYes:()=>{closeModal();save();S=null;go('home')},
+ next:()=>{const st=cur();
+  if(st.t==='intro')Object.entries(st.rate).forEach(([w,k])=>{wst(w).zelf=k});
+  S.i=Math.min(S.i+1,S.steps.length-1);save();renderSession();window.scrollTo(0,0)},
+ retry:()=>{const st=cur();
+  if(st.t==='w6'){st.hint=Math.min(WOORDEN[st.w].w.length-1,2);st.got=[];st.used=[];st.lockIdx=[];const W=WOORDEN[st.w].w;for(let i=0;i<st.hint;i++){const ix=st.letters.findIndex((l,j)=>l===W[i]&&!st.lockIdx.includes(j));st.lockIdx.push(ix)}$('#stage').innerHTML=stepHTML(st)}
+  if(st.t==='w8'||st.t==='w11'){st.fill=null;$('#stage').innerHTML=stepHTML(st);document.querySelectorAll('[data-act="pick"]').forEach((b,j)=>{if(st.bad?.includes(j)){b.classList.add('no');b.disabled=true}})}
+  if(st.t==='task'&&st.k.t==='order'){st.seq=[];$('#stage').innerHTML=stepHTML(st)}
+  setDock()},
+ rate:(d,b)=>{const st=cur();st.rate[d.w]=d.k;b.parentElement.querySelectorAll('.rb').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});setDock()},
+ pick:(d,b)=>{const st=cur(),i=+d.i;if(b.disabled)return;
+  if(st.t==='w8'||st.t==='w11'){const W=WOORDEN[st.w],ans=st.t==='w8'?W.g.a:W.brug.ok,ok=st.opts[i]===ans;st.fill=st.opts[i];
+   const g=$('.gap');if(g)g.textContent=st.opts[i];
+   if(ok){markOpts(i,i,null);const v=st.t==='w11'?VERBANDEN[W.brug.v]:null;answer(true,v?`Het verband is: ${v.e} <b>${v.naam}</b>. ${esc(v.tip)}`:'')}
+   else{st.bad=[...(st.bad||[]),i];b.classList.add('no');b.disabled=true;if((st.tries||0)>=1){markOpts(i,st.opts.indexOf(ans),i);answer(false,`Het juiste woord is <b>${esc(ans)}</b>.`)}else answer(false)}
+   return}
+  const o=st.opts[i];
+  if(o.ok){markOpts(i,i,null);answer(true,st.t==='w3'?`<b>${esc(WOORDEN[st.w].w)}</b>: ${esc(WOORDEN[st.w].u)}`:'')}
+  else{b.classList.add('no');b.disabled=true;
+   if((st.tries||0)>=1){const okI=st.opts.findIndex(x=>x.ok);markOpts(i,okI,i);answer(false,`Het juiste antwoord is: <b>${esc(st.opts[okI].o)}</b>.`)}else answer(false)}},
+ memL:d=>{const st=cur();st.selL=d.w;document.querySelectorAll('[data-act="memL"]').forEach(x=>x.classList.toggle('sel',x.dataset.w===d.w))},
+ memR:(d,b)=>{const st=cur();if(!st.selL)return toast('👈','Kies eerst een woord links');
+  if(d.w===st.selL){st.done.push(d.w);st.selL=null;S.xp+=5;addXP(5);updHead();$('#stage').innerHTML=stepHTML(st);
+   if(st.done.length===S.set.woorden.length){const pts=st.miss?0:10;if(pts){S.xp+=pts;addXP(pts)}save();setDock({cls:'good',e:'🧠',t:'Alle paren gevonden!',s:st.miss?`Je had ${st.miss} keer een fout paar.`:'Zonder één fout!',pts:`+${S.set.woorden.length*5+pts} XP`});updHead()}}
+  else{st.miss=(st.miss||0)+1;S.combo=0;updHead();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}},
+ tile:d=>{const st=cur(),W=WOORDEN[st.w].w;if(st.answered)return;st.used=st.used||[];st.used.push(+d.i);st.got.push(st.letters[+d.i]);
+  $('#stage').innerHTML=stepHTML(st);
+  if(st.got.length+st.hint===W.length){const ok=W.slice(0,st.hint)+st.got.join('')===W;answer(ok,`Het woord is <b>${esc(W)}</b>.`)}},
+ tileBack:()=>{const st=cur();if(!st.got.length)return;st.got.pop();st.used.pop();$('#stage').innerHTML=stepHTML(st)},
+ tok:d=>{const st=cur(),i=+d.i;if(st.answered)return;const m=S.marks[st.i]||(S.marks[st.i]=[]);const ix=m.indexOf(i);ix<0?m.push(i):m.splice(ix,1);
+  const el=document.querySelector(`.tok[data-i="${i}"]`);if(el)el.classList.toggle(STIJL[st.k.stijl].c,ix<0)},
+ cross:(d,b)=>{const st=cur(),i=+d.i;if(st.answered)return;st.on=st.on||[];const ix=st.on.indexOf(i);ix<0?st.on.push(i):st.on.splice(ix,1);b.classList.toggle('on',ix<0);b.setAttribute('aria-pressed',ix<0);b.querySelector('.bx').textContent=ix<0?'✕':''},
+ ordIn:d=>{const st=cur();if(st.answered)return;st.seq.push(+d.ix);$('#stage').innerHTML=stepHTML(st);setDock()},
+ ordOut:d=>{const st=cur();if(st.answered)return;st.seq.splice(+d.j,1);$('#stage').innerHTML=stepHTML(st);setDock()},
+ check:()=>{const st=cur();if(st.answered)return ACT.next();if(st.t!=='task')return;const k=st.k;
+  if((k.t==='fill'||k.t==='type')&&!$('#inp').value.trim())return toast('✍️','Typ eerst een antwoord');
+  if(k.t==='mark'&&!(S.marks[st.i]||[]).length)return toast('👆','Tik eerst op woorden in de tekst');
+  if(k.t==='cross'&&!(st.on||[]).length)return toast('☑️','Kruis eerst iets aan');
+  const r=evalTask();
+  if(!r.ok&&(st.tries||0)>=1&&k.t==='mark'){const toks=tokens(k.tekst||S.act.tekst);st.show=toks.filter(t=>r.need.includes(t.n)).map(t=>t.i);S.marks[st.i]=[...st.show];$('#stage').innerHTML=stepHTML(st)}
+  answer(r.ok,r.ok?'':r.show)},
+ speur:()=>{P.n.speur++;checkBadges();const st=cur(),h=['w3','w8','w9','w11','task','w6'].includes(st.t)?hintFor(st):'';
+  modal(`<h2>${I.search} Woordspeurder</h2><p class="muted">Ken je een woord niet? Probeer deze vier stappen.</p><div class="speur">
+  <div><span>📖</span><p><b>Lees de zin eromheen.</b> Wat gebeurt er? Welk woord zou passen?</p></div>
+  <div><span>🧩</span><p><b>Zoek stukjes die je kent.</b> On-der-lijn-en: een lijn onder iets.</p></div>
+  <div><span>🌍</span><p><b>Lijkt het op een woord uit een andere taal?</b> Denk aan Frans, Engels of je thuistaal.</p></div>
+  <div><span>🙋</span><p><b>Vraag het of zoek het op.</b> Vraag een klasgenoot of kijk in een woordenboek.</p></div></div>
+  ${h?`<div class="speur"><div style="background:var(--hint-bg)"><span>💡</span><p><b>Tip voor deze vraag:</b> ${h}</p></div></div>`:''}
+  <button class="btn pri wide" data-act="closeModal">Verder</button>`,'left')},
+ toggle:d=>{P.set[d.k]=!P.set[d.k];save();render()},
+ setWereld:d=>{P.wereld=d.w;save();render();toast(WERELDEN.find(w=>w.id===d.w).e,'Je wereld is aangepast')},
+ setAv:d=>{P.av=d.a;save();render()},
+ makeDue:()=>{const ws=learned();ws.forEach(w=>{P.w[w].due=today()});save();toast('🔁',ws.length?`${ws.length} woorden staan klaar om te herhalen`:'Er zitten nog geen woorden in de kist')},
+ switchPlayer:()=>{DB.cur=null;P=null;save();W0.stap=0;render()},
+ askDelete:()=>modal(`<div class="e">🗑️</div><h2>Speler wissen?</h2><p>Alle punten, sterren en woorden van ${esc(P.naam)} op dit toestel verdwijnen. Dat kan niet ongedaan worden.</p><div class="row" style="width:100%;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="closeModal">Nee, toch niet</button><button class="btn" style="flex:1;background:var(--bad);color:#fff" data-act="doDelete">Ja, wissen</button></div>`),
+ doDelete:()=>{delete DB.p[P.id];DB.cur=null;P=null;save();closeModal();W0.stap=0;render()},
+ showCode:()=>{let c='';try{c=btoa(unescape(encodeURIComponent(JSON.stringify(P))))}catch(e){}
+  modal(`<h2>Mijn code</h2><p class="muted">Kopieer deze code en bewaar ze goed, bv. in een bericht aan jezelf.</p><textarea class="code" id="code" readonly>${esc(c)}</textarea><button class="btn pri wide" data-act="copy">Kopieer</button><button class="btn wide" data-act="closeModal">Sluiten</button>`,'left')},
+ copy:()=>{const t=$('#code');if(!t)return;t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>toast('📋','Gekopieerd!')).catch(()=>{try{document.execCommand('copy');toast('📋','Gekopieerd!')}catch(e){toast('📋','Selecteer de tekst en kopieer hem zelf')}})},
+ loadCode:()=>modal(`<h2>Code inladen</h2><p class="muted">Plak hier je code.</p><textarea class="code" id="incode"></textarea><button class="btn pri wide" data-act="doLoad">Inladen</button><button class="btn wide" data-act="closeModal">Annuleren</button>`,'left'),
+ doLoad:()=>{try{const p=JSON.parse(decodeURIComponent(escape(atob($('#incode').value.trim()))));if(!p.id||!p.naam)throw 0;DB.p[p.id]=p;DB.cur=p.id;P=p;save();closeModal();go('home');toast(p.av,`Welkom terug, ${p.naam}!`)}catch(e){toast('⚠️','Deze code klopt niet','Kijk na of je alles gekopieerd hebt.')}},
+ exportCsv:()=>{const rows=[['naam','klas','woord','bak','juist','fout','zelfinschatting','datum']];
+  Object.entries(P.w).filter(([,s])=>s.bak>0).forEach(([w,s])=>rows.push([P.naam,P.klas,w,s.bak,s.goed,s.fout,s.zelf||'',today()]));
+  const csv=rows.map(r=>r.join(';')).join('\n');
+  modal(`<h2>Mijn resultaten</h2><p class="muted">${P.xp} XP · level ${lvl(P.xp).n} · ${rows.length-1} woorden. Kopieer en plak dit in je opdracht.</p><textarea class="code" id="code" readonly style="min-height:160px">${esc(csv)}</textarea><button class="btn pri wide" data-act="copy">Kopieer</button><button class="btn wide" data-act="closeModal">Sluiten</button>`,'left')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tok')){e.preventDefault();ACT.tok(e.target.dataset)}if(e.key==='Escape')closeModal()});
+render();
+}
+
+</script>
+</body>
+</html>
